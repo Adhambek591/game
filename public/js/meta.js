@@ -2,10 +2,10 @@
 // Systems: hero level/XP · skill upgrade tiers · equipment · maidens roster · daily/weekly quests · achievements · star chests · Camp screen.
 // Public API: window.__META (see bottom). Combat code may read __META.mul('spin.dmg') etc. — every key defaults to 1 (add() to 0).
 // Rules kept on purpose: one currency (the game's coins), no timers/energy, nothing sold for real money, every bonus is small and capped.
-import { G, $, SAVE, saveGame, UPG, hudGold, HERO_SK, ringFx, burst, num, flash, T as TD } from './engine.js?v=1797182991';
-import { t, lang } from './i18n.js?v=1797182991';
-import { Sfx } from './audio.js?v=1797182991';
-import { MLIST } from './missions.js?v=1797182991';
+import { G, $, SAVE, saveGame, UPG, hudGold, HERO_SK, ringFx, burst, num, flash, T as TD } from './engine.js?v=1797184378';
+import { t, lang } from './i18n.js?v=1797184378';
+import { Sfx } from './audio.js?v=1797184378';
+import { MLIST } from './missions.js?v=1797184378';
 
 const KEY = 'qq_meta', VER = 2, MAXLV = 30, TEAM = 3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -297,7 +297,7 @@ export function pdMul(kk) {
   return mul('hero.dmg') * k * (B.boss && G.boss && !G.boss.dead ? 1 + B.boss / 100 : 1) * (B.laststand && p.hp < p.maxHp * .35 ? 1 + B.laststand / 100 : 1);
 }
 // if engine.js carries the pdMul hook, the dmgBoost emulation is switched off (self-healing: if the hook disappears, emulation stays on)
-try { fetch(new URL('./engine.js?v=1797182991', import.meta.url)).then(r => r.text()).then(x => { if (x.includes('__META.pdMul')) NATIVE.dmg = 1; }).catch(() => { }); } catch (e) { }   // combat code that applies a group itself calls __META.native('dmg' | 'cd' | 'extras' | 'hp') to switch the emulation here off
+try { fetch(new URL('./engine.js?v=1797184378', import.meta.url)).then(r => r.text()).then(x => { if (x.includes('__META.pdMul')) NATIVE.dmg = 1; }).catch(() => { }); } catch (e) { }   // combat code that applies a group itself calls __META.native('dmg' | 'cd' | 'extras' | 'hp') to switch the emulation here off
 
 // ---------------------------------------------------------------- rewards
 let goldSeen = SAVE.gold;
@@ -644,7 +644,7 @@ const PANE = {
   hero() {
     const L = lvInfo(M.xp), b = heroBase(), n = doneN(), wk = weakList();
     const msg = wk.length ? `<div class="mt-sum w">⚠ ${esc(tt('s_weak', { x: wk.slice(0, 2).map(w => w.name).join(', ') }))}</div>` : `<div class="mt-sum g">✓ ${esc(tt('s_ok'))}</div>`;
-    const top = `<div class="mt-card mt-hs"><div class="mt-port" style="background-image:url(./assets/img/p_gu.jpg)"></div><div class="mt-hsi"><h3>${esc(t('n_gu'))} <small>${esc(tt('lv', { n: L.lv }))}</small></h3><span class="mt-bar"><i style="width:${L.need ? L.cur / L.need * 100 : 100}%"></i></span><small class="mt-note">${L.need ? esc(tt('xp')) + ' ' + L.cur + '/' + L.need : esc(tt('lvmax'))}</small></div>`
+    const top = `<div class="mt-card mt-hs"><div class="mt-port" style="background-image:url(./assets/cast/1.webp);background-size:385% auto;background-position:50% 5%"></div><div class="mt-hsi"><h3>${esc(t('n_gu'))} <small>${esc(tt('lv', { n: L.lv }))}</small></h3><span class="mt-bar"><i style="width:${L.need ? L.cur / L.need * 100 : 100}%"></i></span><small class="mt-note">${L.need ? esc(tt('xp')) + ' ' + L.cur + '/' + L.need : esc(tt('lvmax'))}</small></div>`
       + `<div class="mt-hst"><span>${esc(tt('hp'))}</span><b>${Math.round(b.hp * (1 + .15 * (SAVE.up.life | 0)) * mul('hero.hp'))}</b></div><div class="mt-hst"><span>${esc(tt('dmg'))}</span><b>${Math.round(b.att * (1 + .12 * (SAVE.up.sword | 0)) * mul('hero.dmg'))}</b></div>${msg}</div>`;
     const tr = TRAIN.map(([k, ic, per]) => { const U = UPG[k]; if (!U) return ''; const lv = SAVE.up[k] | 0; return upCard({ act: 'train', v: k, ic, name: t('u_' + k), lv, max: U.max, cost: U.cost(lv), now: trainVal(k, lv), next: trainVal(k, lv + 1), weak: lv < Math.min(U.max, Math.floor(n / per)) }); }).join('');
     const heroes = [['gulayim', 'n_gu'], ['allayar', 'n_al'], ['sarbinaz', 'n_sa']];
@@ -662,7 +662,7 @@ const PANE = {
     const L = lvInfo(M.xp), bl = BK.filter(k => B[k]).map(k => `<span class="mt-chip">${esc(bonusTxt([k, B[k]]))}</span>`).join('');
     const tr = [].map(k => { const lv = SAVE.up[k] | 0, U = UPG[k]; if (!U) return ''; const c = U.cost(lv), mx = lv >= U.max;
       return `<div class="mt-row"><div class="mt-g">${esc(t('u_' + k))} <span class="mt-pips">${'●'.repeat(lv)}${'○'.repeat(Math.max(0, U.max - lv))}</span><small>${esc(t('u_' + k + 'd'))}</small></div><button class="mt-btn${mx ? ' done' : SAVE.gold < c ? ' poor' : ''}" data-a="train" data-v="${k}"${mx ? ' disabled' : ''}>${mx ? tt('max') : '🪙 ' + c}</button></div>`; }).join('');
-    return `<div class="mt-cols"><div class="mt-card"><div class="mt-hero"><div class="mt-port" style="background-image:url(./assets/img/p_gu.jpg)"></div><div class="mt-g" style="flex:1;min-width:0"><h3>${esc(t('n_gu'))}</h3><div>${esc(tt('lv', { n: L.lv }))}</div><span class="mt-bar"><i style="width:${L.need ? L.cur / L.need * 100 : 100}%"></i></span><small class="mt-note" style="margin:0">${L.need ? esc(tt('xp')) + ' ' + L.cur + '/' + L.need : esc(tt('lvmax'))}</small></div></div>
+    return `<div class="mt-cols"><div class="mt-card"><div class="mt-hero"><div class="mt-port" style="background-image:url(./assets/cast/1.webp);background-size:385% auto;background-position:50% 5%"></div><div class="mt-g" style="flex:1;min-width:0"><h3>${esc(t('n_gu'))}</h3><div>${esc(tt('lv', { n: L.lv }))}</div><span class="mt-bar"><i style="width:${L.need ? L.cur / L.need * 100 : 100}%"></i></span><small class="mt-note" style="margin:0">${L.need ? esc(tt('xp')) + ' ' + L.cur + '/' + L.need : esc(tt('lvmax'))}</small></div></div>
       <div style="margin-top:8px"><div class="mt-stat"><span>${esc(tt('hp'))}</span><b>${pct((mul('hero.hp') - 1) * 100)}</b></div><div class="mt-stat"><span>${esc(tt('dmg'))}</span><b>${pct((mul('hero.dmg') - 1) * 100)}</b></div></div>
       <div class="mt-note">${esc(tt('perlv'))}</div><h4 class="mt-h" style="margin-top:8px">${esc(tt('bonus'))}</h4>${bl ? `<div class="mt-chips">${bl}</div>` : `<div class="mt-note">${esc(tt('nobonus'))}</div>`}</div>
       <div class="mt-card"><h4 class="mt-h">${esc(tt('train'))}</h4>${tr}</div></div>`;

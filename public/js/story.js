@@ -1,10 +1,10 @@
-import { G, $, T, THREE, loadAssets, start, setMood, clearLevel, ground, yurt, house, wall, debris, crate, banner, fire, ravine, gate, marker, makePlayer, refreshSkills, spawn, enemies, hitCircle, telegraph, A, woodMat, decor, water, ghostRider, ensureReal, hintRaw, toggleMount, SAVE, saveGame, UPG, addGold, hudGold, ADS, SET, saveSet, shoot, ringFx, burst, num, flash, setBoss, wait, until, qte, world, breakable, potionAI, soulToAmulet } from './engine.js?v=1797182991';
-import { t, setLang, lang, L, has } from './i18n.js?v=1797182991';
-import { place } from './env.js?v=1797182991';
-import * as SC from './scenery.js?v=1797182991';
-import { Sfx, initAudio, setMusic, duck, setVol, playTitle, VOL, setVolume, playVoice, waitVoice, preloadVoice, bindMedia, unbindMedia } from './audio.js?v=1797182991';
-import { initMap, flyFor, endStars, credits, saveStars } from './map.js?v=1797182991';
-import { initMissions, runMission } from './missions.js?v=1797182991';
+import { G, $, T, THREE, loadAssets, start, setMood, clearLevel, ground, yurt, house, wall, debris, crate, banner, fire, ravine, gate, marker, makePlayer, refreshSkills, spawn, enemies, hitCircle, telegraph, A, woodMat, decor, water, ghostRider, ensureReal, hintRaw, toggleMount, SAVE, saveGame, UPG, addGold, hudGold, ADS, SET, saveSet, shoot, ringFx, burst, num, flash, setBoss, wait, until, qte, world, breakable, potionAI, soulToAmulet } from './engine.js?v=1797184378';
+import { t, setLang, lang, L, has } from './i18n.js?v=1797184378';
+import { place } from './env.js?v=1797184378';
+import * as SC from './scenery.js?v=1797184378';
+import { Sfx, initAudio, setMusic, duck, setVol, playTitle, VOL, setVolume, playVoice, waitVoice, preloadVoice, bindMedia, unbindMedia } from './audio.js?v=1797184378';
+import { initMap, flyFor, endStars, credits, saveStars } from './map.js?v=1797184378';
+import { initMissions, runMission } from './missions.js?v=1797184378';
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const qs = new URLSearchParams(location.search);
 T.son.follow = true;
@@ -17,11 +17,18 @@ const objective = (k, v) => { const o = $('obj'), s = k ? t(k, v) : ''; if (o.te
 let hintTo; function hint(k, dur = 5, raw) { { const m = { h_move: 'joy', h_attack: 'bA', h_dodge: 'bD', h_skill: 'b1', h_ulti: 'b2' }[k]; document.querySelectorAll('.tutor').forEach(e => e.classList.remove('tutor')); if (m && $(m)) { $(m).classList.add('tutor'); setTimeout(() => $(m) && $(m).classList.remove('tutor'), dur * 1000); } } const h = $('hint'), s = (raw || t(k)).replace(TOUCH ? /\s*\([^)]*WASD\)/ : /$^/, ''); if (h.textContent !== s || !h.classList.contains('show')) h.textContent = s;  /* same text already up: only extend it */ h.classList.add('show'); clearTimeout(hintTo); hintTo = setTimeout(() => h.classList.remove('show'), dur * 1000); }
 function bannerShow(a, b, c, dur = 3) { const fly = flyFor(a); if (fly) return fly.then(() => bannerShow(a, b, c, dur)); $('hint').classList.remove('show'); $('ban1').textContent = a || ''; $('ban2').textContent = b || ''; $('ban3').textContent = c || ''; const e = $('ban'); e.classList.add('show'); const hold = !!(G.mis && !G.mis.started && G.player); if (hold) G.freeze = true; return new Promise(r => setTimeout(() => { e.classList.remove('show'); if (hold) G.freeze = false; r(); }, dur * 1000)); }  /* start banner: nobody moves (the player cannot run past the first gate / wake a camp early) */
 function fadeTo(on) { const f = $('fade'); f.dataset.l = t('loading'); f.classList.toggle('in', on); return new Promise(r => setTimeout(r, 550)); }
-function setHero(k) { $('pport').style.backgroundImage = `url(./assets/img/${PORT[k]}.jpg)`; $('pname').textContent = t('n_' + k); }
+const castImage={gu:[1,14],al:[2,14],su:[17,17],qg:[3,17],sa:[18,14],mo:[10,15],qa:[11,15],qd:[16,15],ja:[20,14],qu:[15,19],ba:[8,15],ot:[19,16]};
+function applyPortrait(el,k){
+  const c=castImage[k];
+  el.style.backgroundImage=c?'url(./assets/cast/'+c[0]+'.webp)':PORT[k]?'url(./assets/img/'+PORT[k]+'.jpg)':'none';
+  el.style.backgroundSize=c?'385% auto':'cover';
+  el.style.backgroundPosition=c?'50% '+((c[1]-9.7)/.805)+'%':'center';
+}
+function setHero(k) { applyPortrait($('pport'),k); $('pname').textContent = t('n_' + k); }
 function dialog(lines) {
   return new Promise(res => {
     const was = G.paused; G.paused = true; let i = 0; const d = $('dlg'); d.classList.add('on'); $('dtap').textContent = t('tap');
-    const show = () => { const [who, key] = lines[i]; $('dport').style.backgroundImage = PORT[who] ? `url(./assets/img/${PORT[who]}.jpg)` : 'none'; $('dname').textContent = t('n_' + who); $('dline').textContent = t(key); };
+    const show = () => { const [who, key] = lines[i]; applyPortrait($('dport'),who); $('dname').textContent = t('n_' + who); $('dline').textContent = t(key); };
     let lock = performance.now() + 350;
     const next = () => { if (performance.now() < lock) return; lock = performance.now() + 250; Sfx.ui(); if (++i >= lines.length) { d.classList.remove('on'); d.onpointerdown = null; G.onEnter = null; G.paused = was; res(); } else show(); };
     d.onpointerdown = e => { e.preventDefault(); next(); }; G.onEnter = next; show();

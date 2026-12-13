@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { Rig, TX } from './rig.js?v=1797182991';
-import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797182991';
-import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797182991';
-import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797182991';
-import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797182991';
-import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797182991';
-import { t } from './i18n.js?v=1797182991';
-import { Sfx, initAudio } from './audio.js?v=1797182991';
-import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797182991';
-import * as FX from './fx.js?v=1797182991';
-import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797182991';
-import { GlbRig, PROPS } from './glbrig.js?v=1797182991';
-import { makeHorse, horseBase } from './horse.js?v=1797182991';
+import { Rig, TX } from './rig.js?v=1797184378';
+import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797184378';
+import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797184378';
+import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797184378';
+import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797184378';
+import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797184378';
+import { t } from './i18n.js?v=1797184378';
+import { Sfx, initAudio } from './audio.js?v=1797184378';
+import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797184378';
+import * as FX from './fx.js?v=1797184378';
+import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797184378';
+import { GlbRig, PROPS } from './glbrig.js?v=1797184378';
+import { makeHorse, horseBase } from './horse.js?v=1797184378';
 export { THREE };
 export const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -83,7 +83,7 @@ const NOFIST = new Set(['gulayim','aysuliw','sarbinaz', 'wolf', 'qumdev', 'qunqa
 const LAZY = new Set(['qashqir', 'qumdev', 'qunqar', 'qargashiq', 'jallod', 'aydarho', 'otbasqan', /* bench #1: not needed for title + 0-0, loaded by missions.js w4Ensure() before any other mission */ 'allayar', 'surtaysha', 'wolf', 'spwolf', 'mother', 'archer', 'mage']);
 const REALP = {};
 export async function ensureReal(types) { if (!A.real || /[?&]oldrig=1/.test(location.search)) return; types = types.filter(t => { if (!REAL[t] || A.real[t]) return false; const k = Object.keys(A.real).find(q => A.real[q] && REAL[q] && REAL[q][0] === REAL[t][0]); if (k) { A.real[t] = A.real[k]; return false; } return true; });   /* same GLB already loaded for another type (potion brutes = R_askar): share it */
-  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797182991')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
+  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797184378')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
 const PROPN = ['R_horse', 'R_horse_lo', 'R_horse_far', 'R_arava', 'W_saber', 'W_axe', 'W_spear', 'W_bow', 'W_shield', 'B_yurt', 'B_house', 'B_wall', 'B_tower'];
 const GSC = { surtaysha: .92, camel: .86, qashqir: .9, allayar: 1.22, gulayim: 1.04, sarbinaz: 1.0, son: .95, qiz: .97, askar: .86, wolf: .86, archer: .86, mage: .88 };
 const GMAP = { qiz: ['qiz', 'saber'], gulayim: ['gulayim', 'saber'], allayar: ['allayar', 'saber'], sarbinaz: ['sarbinaz', 'spear'], mother: ['ona', null], son: ['yigit', 'saber', 1], askar: ['askar', 'saber', 1], wolf: ['bori', null], archer: ['kamonchi', 'bow'], mage: ['shaman', 'staff'], camel: ['tuyadev', 'axe'], qashqir: ['qashqir', 'axe'], surtaysha: ['surtaysha', 'axe'] };
@@ -91,13 +91,13 @@ export async function loadAssets(onp) {
   const tl = new THREE.TextureLoader(); let n = 0; const realL = Object.entries(REAL).filter(([t]) => !LAZY.has(t)), NT = 2 + PROPN.length + realL.length, BOOT_MB = 16; const step = () => { n++; const f = Math.min(1, n / NT); try { window.__LOAD = { mb: +(f * BOOT_MB).toFixed(1), total: BOOT_MB, done: n, files: NT }; } catch (e) { } onp(f); };   // window.__LOAD: the loading line can show "X / Y MB"
   ANIM.pose=await (await fetch('./assets/models/base-pose.json')).json(); const envP = loadEnv(renderer).catch(e => console.warn(e));
   await Promise.all(['ground1', 'ground2'].map(k => tl.loadAsync(`./assets/img/${k}.jpg`).then(tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; A.tex[k] = tx; }).catch(() => { A.tex[k] = TX.plaster(k === 'ground1' ? '#5a4a3a' : '#8a7458'); }).then(step)));
-  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797182991').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
-  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797182991').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
+  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797184378').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
+  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797184378').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
       const legacy={gulayim:'R_gulayim',sarbinaz:'R_sarbinaz',aysuliw:'R_qiz'}[t];
       if(legacy) A.real[t]=await loadGLB('./assets/models/'+legacy+'.glb');
       else console.warn('real',f,err);
     }).then(step))); }
-  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797182991').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
+  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797184378').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
 }
 
 // ---------- Unit types ----------
@@ -196,6 +196,11 @@ export class Ent {
     if (this.brokenT > 0) amt *= 1.5; else if (this.punT > G.time && src === P) { amt *= 1.35; op = { ...op, pz: (op.pz ?? 1) * 2 }; }
     if (me && P.act && P.act.kind === 'atk' && src && src.team === 'enemy') amt *= DK([1, 1.1, 1.3]);
     if (this.team === 'ally' && src && src.team === 'enemy') amt *= (me ? [.42, .65, 1.15] : [.55, 1, 1.5])[SET.diff] ?? 1; if (this.team === 'enemy' && src && src.team === 'ally') amt *= [1.8, 1, .85][SET.diff] ?? 1; amt = Math.round(amt); this.hp -= amt; this.flash = .12;
+    if(amt>0 && P && src===P && this.team==='enemy' && !blocked)trialHit(P,this);
+    if(me && amt>0 && !blocked && G.mis?.trial){
+      const t=G.mis.trial;t.streak=0;t.until=0;
+      if(!t.paid && t.mode===1)t.progress=0;
+    }
     if (this.poiseMax && src && src.team !== this.team && !(this.brokenT > 0) && G.time > (this.pzImm || 0)) { this.poise -= amt * (op.pz ?? (op.crit ? 1.5 : 1)) * (blocked ? .5 : 1); this.poiseAt = G.time; if (this.poise <= 0 && this.hp > 0) breakPoise(this); }
     if (me) { num(this, '-' + amt, 'p'); Sfx.hurt(); vib(45); G.shake = Math.max(G.shake, clamp(amt / 90, .2, .6)); const v = $('vig'); v.classList.add('hurt'); setTimeout(() => v.classList.remove('hurt'), 180); if (G.noDeath && this.hp < 1) this.hp = 1; }
     else { if (!op.nf || amt >= 5) num(this, op.crit ? amt + '!' : '-' + amt, (op.crit ? 'c' : (this.team === 'ally' ? 'p' : '')) + (src !== P ? ' o' : '')); this.showBar(); }
@@ -901,7 +906,7 @@ function doActInner(k) {
     p.wolfT = 6; spiritWolf(p); p.act = { kind: 'leap', t: 0, dur: rav ? .5 : .34, hit: new Set(), low: !rav, short: !rav, x0: p.x, z0: p.z, x1: p.x + Math.sin(p.rot) * L, z1: p.z + Math.cos(p.rot) * L }; p.leaping = rav; p.iframe = .7; p.play('Jump_Full_Long', { once: true, force: true, ts: rav ? 1.5 : 2.1 }); Sfx.howl(); }
 }
 function startAtk(p) { if (!(p.counterT > G.time) && w3Exec(p)) return; const ct = p.counterT > G.time && p.counterTg && !p.counterTg.dead ? p.counterTg : null; p.combo = ct ? 4 : p.combo % 4 + 1; p.queued = false; let e; if (ct) { e = ct; p.rot = Math.atan2(e.x - p.x, e.z - p.z); p.counterT = 0; num(p, tx('counter'), 'c'); p.iframe = Math.max(p.iframe, .35); p.lock = e; p.lockAt = G.time; } else e = aim(p, 6.5);
-  const d = e ? Math.hypot(e.x - p.x, e.z - p.z) - e.r : 0, fast = p.wolfT > 0 ? .85 : 1; p.act = { kind: 'atk', t: 0, dur: [.36, .36, .44, .54][p.combo - 1] * fast, hitAt: [.14, .14, .19, .27][p.combo - 1] * fast, hit: false, counter: !!ct, lunge: e && d > 1.6 ? Math.min(d - 1.3, (e.d.elite || e.d.heavy) && !(e.brokenT > 0) && !ct ? 1.3 : 2) : (e ? 0 : .6) }; p.play(AT1[p.combo - 1], p.combo === 4 ? { once: true, force: true, dur: .62 } : { once: true, force: true, ts: 1.9 }); }
+  const d = e ? Math.hypot(e.x - p.x, e.z - p.z) - e.r : 0, fast = p.wolfT > 0 ? .85 : 1; p.act = { kind: 'atk', t: 0, dur: [.36, .36, .44, .54][p.combo - 1] * fast, hitAt: [.14, .14, .19, .27][p.combo - 1] * fast, hit: false, counter: !!ct, lunge: e && d > 1.6 ? Math.min(d - 1.3, (e.d.elite || e.d.heavy) && !(e.brokenT > 0) && !ct ? 1.3 : 2) : (e ? 0 : .6) }; p.play(AT1[p.combo - 1], { once:true,force:true,dur:p.act.dur,hitAt:p.act.hitAt }); }
 function updatePlayer(p, dt) {
   if (p.dead) return; if (p.shield > 0) { p.shield -= dt; if (p.shieldFx) { p.shieldFx.position.set(p.x, 1.1, p.z); p.shieldFx.visible = p.shield > 0; } } if (p.giant > 0) { p.giant -= dt; } { const gs = p.giant > 0 ? 1.55 : 1; p.gsc = (p.gsc || 1) + (gs - (p.gsc || 1)) * Math.min(1, dt * 6); p.o.scale.setScalar(p.vs * p.gsc); }
   p.iframe -= dt; p.dodgeCd -= dt; for (const k in G.sk) if (G.sk[k].cd > 0) G.sk[k].cd -= dt;
@@ -912,8 +917,15 @@ function updatePlayer(p, dt) {
   if (a) {
     a.t += dt; const u = a.t / a.dur; if (p.mounted) tickMount(p, dt, a.kind === 'dodge' || a.kind === 'dash' || a.kind === 'thrust');
     if (HACT[a.kind]) HACT[a.kind](p, a, dt, fxx, fzz, mx, mz);
-    if (a.kind === 'atk') { if (a.lunge && a.t < .14) { p.x += fxx * a.lunge / .14 * dt; p.z += fzz * a.lunge / .14 * dt; } if (!a.hit && a.t >= a.hitAt) { a.hit = true; Sfx.swing(1, { x: p.x, z: p.z }); slashFx(p.x + fxx * .4, 1.2, p.z + fzz * .4, p.rot, a.counter ? 1.5 : 1.05, a.counter ? 0x9fd8ff : 0xfff0c0); const last = p.combo === 4, km = a.counter ? 2.6 : last ? 1.6 : p.combo === 3 ? 1.2 : 1; if (last && !a.counter) slashFx(p.x, 1.0, p.z, p.rot + 2.6, 1.2); const n = hitArc(p, p.mounted ? 3.8 : last ? 3.4 : 3.25, p.mounted ? -.2 : last ? -.55 : -.12, () => pd() * km * (p.mounted ? 1.25 : 1), { crit: last, kb: last ? 9 : 4, kd: last ? 1 : 0, gb: a.counter ? 1 : 0, pz: a.counter ? 3 : last ? 1.6 : 1 }); if (n) { Sfx.hit(); G.shake = Math.max(G.shake, last ? .3 : .15); G.ulti = Math.min(100, G.ulti + 4 * n); if (last) G.zk = Math.max(G.zk || 0, a.counter ? .14 : .06); } hitBreak(p.x + fxx * 1.4, p.z + fzz * 1.4, 1.6, 'atk'); } p.x += mx * p.speed * .25 * dt; p.z += mz * p.speed * .25 * dt; }
-    else if (a.kind === 'dodge') { const sp = (a.sp || 13) * (1 - .5 * u); p.x += a.dx * sp * dt; p.z += a.dz * sp * dt; }
+    if (a.kind === 'atk') { if (a.lunge && a.t-dt < .14) {
+      const ease=t=>1-(1-clamp(t/.14,0,1))**2;
+      const step=a.lunge*(ease(a.t)-ease(a.t-dt));
+      p.x+=fxx*step;p.z+=fzz*step;
+    } if (!a.hit && a.t >= a.hitAt) { a.hit = true; Sfx.swing(1, { x: p.x, z: p.z }); slashFx(p.x + fxx * .4, 1.2, p.z + fzz * .4, p.rot, a.counter ? 1.5 : 1.05, a.counter ? 0x9fd8ff : 0xfff0c0); const last = p.combo === 4, km = a.counter ? 2.6 : last ? 1.6 : p.combo === 3 ? 1.2 : 1; if (last && !a.counter) slashFx(p.x, 1.0, p.z, p.rot + 2.6, 1.2); const n = hitArc(p, p.mounted ? 3.8 : last ? 3.4 : 3.25, p.mounted ? -.2 : last ? -.55 : -.12, () => pd() * km * (p.mounted ? 1.25 : 1), { crit: last, kb: last ? 9 : 4, kd: last ? 1 : 0, gb: a.counter ? 1 : 0, pz: a.counter ? 3 : last ? 1.6 : 1 }); if (n) { Sfx.hit(); G.shake = Math.max(G.shake, last ? .3 : .15); G.ulti = Math.min(100, G.ulti + 4 * n); if (last) G.zk = Math.max(G.zk || 0, a.counter ? .14 : .06); } hitBreak(p.x + fxx * 1.4, p.z + fzz * 1.4, 1.6, 'atk'); } p.x += mx * p.speed * .25 * dt; p.z += mz * p.speed * .25 * dt; }
+    else if (a.kind === 'dodge') { const travel=t=>{const v=clamp(t/a.dur,0,1);return v-.25*v*v;};
+      const ds=(a.sp||13)*a.dur*(travel(a.t)-travel(a.t-dt));
+      p.x+=a.dx*ds;p.z+=a.dz*ds;
+      if(!p.mounted && (a.dustAt||0)<a.t && u<.7){a.dustAt=a.t+.085;burst(p.x,.09,p.z,0xd4ad78,.4,true);} }
     else if (a.kind === 'spin') { p.x += mx * p.speed * .5 * dt; p.z += mz * p.speed * .5 * dt; if (a.n < 2 && a.t > .16 + a.n * .26) { a.n++; Sfx.swing(); const wv = p.shield > 0; ringFx(p.x, p.z, wv ? 5.5 : 3.9, wv ? 0x66ccff : 0xfff0c0); if (wv) { hitCircle(p.x, p.z, 5.5, () => pd(), 'ally', p, { kb: 14 }); if (a.n === 1) num(p, t('combo'), 'c'); } const n = hitCircle(p.x, p.z, 3.9, () => pd() * 1.6, 'ally', p, { kb: 8 }); hitBreak(p.x, p.z, 3.9, 'atk'); if (n) { Sfx.hit(); G.ulti = Math.min(100, G.ulti + 3 * n); G.shake = .25; } } }
     else if (a.kind === 'dash') { p.x += fxx * 10 * dt; p.z += fzz * 10 * dt; for (const e of G.ents) { if (e.dead || e.team !== 'enemy' || a.hit.has(e)) continue; if (Math.hypot(e.x - p.x, e.z - p.z) < 2 + e.r) { a.hit.add(e); e.damage(pd() * 2.4, p, { crit: true, kb: 10 }); Sfx.hit(); G.ulti = Math.min(100, G.ulti + 5); } } if (Math.random() < .6) burst(p.x, 1, p.z, 0xfff0c0, .7); if (!a.hb && hitBreak(p.x + fxx, p.z + fzz, 1.2, 'atk')) a.hb = 1; }
     else if (a.kind === 'ulti') { if (!a.fired && a.t > .45) { a.fired = true; Sfx.ulti(); G.shake = .7; let i = 0; for (const e of enemies()) { if (Math.hypot(e.x - p.x, e.z - p.z) > 30) continue; const ee = e; setTimeout(() => { if (ee.dead || G.paused) return; beam(ee.x, ee.z); ee.damage(pd() * (ee.d.heavy ? 9 : 5), p, { crit: true, kb: 12 }); }, 60 * i++); } } }
@@ -923,12 +935,23 @@ function updatePlayer(p, dt) {
     if (a.t >= a.dur) {
       p.act = null; p.y = 0;
       if (a.kind === 'leap') { p.leaping = false; let bad = false; for (const b of G.colB) if (b.ravine && p.z > b.z1 - .4 && p.z < b.z2 + .4) bad = true; if (bad) { p.x = a.x0; p.z = a.z0; } else { ringFx(p.x, p.z, 3.6, 0xbfe3ff); Sfx.big(); G.shake = .4; for (const b of G.ents) if (!b.dead && b.onLeap && Math.hypot(b.x - p.x, b.z - p.z) < 4.2 + b.r) b.onLeap(); const n = hitCircle(p.x, p.z, 3.6, () => pd() * 1.6, 'ally', p, { crit: true, kb: 10, kd: 1, gb: 1, pz: 2 }); G.ulti = Math.min(100, G.ulti + 4 * n); } }
-      if (a.kind === 'atk' && p.queued) startAtk(p); else if (a.kind === 'atk') p.comboT = .7;
+      if (a.kind === 'atk' && p.queued) startAtk(p); else if (a.kind === 'atk') p.comboT = .83;
       if (!p.act && G.buf) { const b = G.buf; G.buf = null; if (performance.now() - b.t < 380) doAct(b.k); }
     }
   } else {
     if (p.comboT > 0) { p.comboT -= dt; if (p.comboT <= 0) p.combo = 0; }
-    const HL = p.hl && !p.mounted && !p.hl.dead && Math.hypot(p.hl.x - p.x, p.hl.z - p.z) < 6.5 ? p.hl : null, spd = p.speed * (p.mounted ? 1.8 : 1) * (p.wolfT > 0 ? 1.3 : 1) * (HL ? .62 : 1); if (ml > .12) { p.x += mx * spd * dt; p.z += mz * spd * dt; if (HL) p.face(HL.x - p.x, HL.z - p.z, dt * 10); else p.face(mx, mz, dt * (p.mounted ? 7 : 14)); p.play(p.mounted ? 'Idle_Combat' : 'Running_A', { ts: 1.15 }); } else p.play('Idle');
+    const HL = p.hl && !p.mounted && !p.hl.dead && Math.hypot(p.hl.x - p.x, p.hl.z - p.z) < 6.5 ? p.hl : null, spd = p.speed * (p.mounted ? 1.8 : 1) * (p.wolfT > 0 ? 1.3 : 1) * (HL ? .62 : 1); if (ml > .12) {
+      const walking=ml<.48 && !p.mounted;
+      const stride=walking?Math.max(.19,ml*.79)/ml:1;
+      p.x+=mx*spd*dt*stride;p.z+=mz*spd*dt*stride;
+      if(!walking&&!p.mounted && !G.flying && !G.camY && SET.q>0 && G.time>(p.footAt||0)){
+        p.footAt=G.time+.23;
+        p.footSide=-(p.footSide||1);
+        burst(p.x-mz*.13*p.footSide,.06,p.z+mx*.13*p.footSide,0xcaaa7c,.24,true);
+      }
+       if (HL) p.face(HL.x - p.x, HL.z - p.z, dt * 10); else p.face(mx,mz,1-Math.exp(-dt*(p.mounted?8:19)));
+      p.play(p.mounted?'Idle_Combat':walking?'Walking_A':'Running_A',{ts:walking?1:1.15});
+    } else p.play(HL?'Idle_Combat':'Idle');
     tickMount(p, dt, ml > .12);
   }
   p.x += (p.kx || 0) * dt; p.z += (p.kz || 0) * dt; p.kx = (p.kx || 0) * Math.pow(.004, dt); p.kz = (p.kz || 0) * Math.pow(.004, dt);
@@ -1360,7 +1383,65 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------- HUD ----------
 export function flash(a = .6) { const f = $('flash'); f.style.opacity = a; setTimeout(() => f.style.opacity = 0, 120); }
+// Optional chapter challenges. Each mission pays once per save.
+const trialText={
+ uz:['Turli raqiblar','Ketma-ket zarba','Teggan zarbalar','Tumor','Bajarildi'],
+ kaa:['Hár túrli dushpan','Izbe-iz soqqı','Tiygen soqqı','Tumár','Orınlandı'],
+ en:['Distinct foes','Hit streak','Hits landed','Amulet','Complete'],
+ ru:['Разные цели','Серия ударов','Попадания','Талисман','Готово']
+};
+function trialState(p){
+  const m=G.mis;
+  if(!m?.started || !(m.c>0) || G.flying || G.paused || !p || p.dead) return null;
+  if(!m.trial){
+    if(m.m?.ty==='archer'||!G.ents.some(e=>e.team==='enemy'&&!e.dead&&!e.bg))return null;
+    const mode=m.m?.boss || G.boss || m.id.endsWith('-4') ? 2 : (Number(m.c)+parseInt(m.id.split('-')[1],10))%3;
+    const target=[3,4,8][mode];
+    m.trial={mode,target,progress:0,targets:new WeakSet(),streak:0,until:0,paid:!!SAVE.trials?.[m.id],reward:20+5*Number(m.c)};
+  }
+  return m.trial;
+}
+function trialHit(p,foe){
+  const t=trialState(p); if(!t || G.time<(t.next||0))return;
+  t.next=G.time+.095;
+  t.streak=G.time<t.until?t.streak+1:1;
+  t.until=G.time+3.2;
+  if(t.streak%4===0){
+    const gain=p.type==='gulayim'?12:8;
+    G.ulti=Math.min(100,G.ulti+gain);
+    if(p.type==='sarbinaz')p.st=Math.min(p.stMax,p.st+15);
+    ringFx(p.x,p.z,1.85,0xffc460);
+    num(p,'✦ +'+gain,'c');
+  }
+  if(t.paid)return;
+  if(t.mode===0){
+    if(!t.targets.has(foe)){t.targets.add(foe);t.progress++;}
+  } else if(t.mode===1)t.progress=t.streak;
+  else t.progress++;
+  if(t.progress<t.target)return;
+  t.paid=true;t.done=G.time+3;
+  SAVE.trials ||= {};
+  if(SAVE.trials[G.mis.id])return;
+  SAVE.trials[G.mis.id]=1;
+  addGold(t.reward,p.x,p.z);
+  Sfx.pick();ringFx(p.x,p.z,3.2,0xffd468);
+}
+let trialPanel,trialLast='';
+function trialHUD(p){
+  const t=trialState(p);
+  if(!trialPanel){trialPanel=document.createElement('div');trialPanel.id='challenge';$('hud').append(trialPanel);}
+  let label='';
+  if(t){
+    const words=trialText[document.documentElement.lang]||trialText.uz;
+    if(G.time>=t.until){t.streak=0;if(!t.paid&&t.mode===1)t.progress=0;}
+    if(!t.paid)label='◇ '+words[t.mode]+'  '+t.progress+'/'+t.target+'  ·  '+t.reward+' 🪙';
+    else if(t.done>G.time)label='✓ '+words[4]+'  +'+t.reward+' 🪙';
+    if(t.streak>=2)label+=(label?'\n':'')+'×'+t.streak+'  ·  '+words[3]+'  '+(t.streak%4)+'/4';
+  }
+  if(trialLast!==label){trialLast=label;trialPanel.textContent=label;}
+}
 function hud() {
+  trialHUD(G.player);
   const p = G.player; if (!p) return;
   $('hbar').firstChild.style.width = clamp(p.hp / p.maxHp * 100, 0, 100) + '%'; $('ubar').firstChild.style.width = G.ulti + '%'; $('ubar').style.visibility = G.sk[4] && G.sk[4].on ? 'visible' : 'hidden';
   for (const k of [1, 2, 3, 5, 6, 7, 8, 9, 0]) { const PWc = G.powers || {}, HSc = HERO_SK[G.hero] || {}; const s = G.sk[HSc[k] ? k : k === 1 && PWc[6] ? 6 : k === 2 && PWc[7] ? 7 : k], bb = $('b' + k); if (!s || !bb) continue; const c = bb.querySelector('.cd'); if (s.cd > 0) { c.style.display = 'block'; c.style.background = `conic-gradient(rgba(0,0,0,.78) ${s.cd / s.max * 360}deg, transparent 0)`; } else c.style.display = 'none'; }
@@ -1446,7 +1527,7 @@ function update(dt) {
   hud();
 }
 const _nv = new THREE.Vector3(), _nd = new THREE.Vector3();
-import {portrait as showHero} from './showcase.js?v=1797182991';
+import {portrait as showHero} from './showcase.js?v=1797184378';
 let studio, follow = 1;
 function render(dt, anim) {
   if ($('title').style.display !== 'none' && A.real?.gulayim && ANIM.data) {

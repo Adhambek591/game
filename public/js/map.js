@@ -1,9 +1,9 @@
 // Qirq qiz — chapter map (title / chapter end) + mission intro fly-over camera
 import * as THREE from 'three';
-import { G, $, camera, camOverride, world } from './engine.js?v=1797182991';
-import { t } from './i18n.js?v=1797182991';
-import { Sfx, setMusic, playTitle } from './audio.js?v=1797182991';
-import { MLIST, byCh, midx, TYICON, INTRO_M, flyPoints, flyStart } from './missions.js?v=1797182991';
+import { G, $, camera, camOverride, world } from './engine.js?v=1797184378';
+import { t } from './i18n.js?v=1797184378';
+import { Sfx, setMusic, playTitle } from './audio.js?v=1797184378';
+import { MLIST, byCh, midx, TYICON, INTRO_M, flyPoints, flyStart } from './missions.js?v=1797184378';
 
 const qs = new URLSearchParams(location.search);
 const BOSS = { 0: ['p_ca', 'n_ca'], 1: ['p_qa', 'n_qa'], 2: ['p_qd', 'n_qd'], 3: ['p_ja', 'n_ja'], 4: ['p_ay', 'n_ay'], 5: ['p_qu', 'n_qu'], 6: ['p_qg', 'n_qg'], 7: ['p_su', 'n_su'] };
@@ -169,7 +169,7 @@ function refresh() {
     b.querySelector('.st').innerHTML = '<span class="pps">' + byCh(n).map(m => `<i class="pp${mdone(m.id) ? ' d' : ''}${cm1 && cm1.id === m.id ? ' c' : ''}${munlocked(m.id) ? '' : ' l'}"></i>`).join('') + '</span><b>★</b>' + ck + '/' + cm;
     b.querySelector('.nm').innerHTML = `${t('ch' + n)}<small>${t('ch' + n + 'n')}</small>`; });
   m.querySelector('.tot').textContent = '★ ' + tot + '/' + MLIST.length * 3;
-  { const cmh = curMission(); m.querySelector('.hero').style.backgroundImage = 'url(./assets/img/' + (cmh && /^0-[12]$/.test(cmh.id) ? 'p_al' : 'p_gu') + '.jpg)'; }   /* STORY: the prologue is Allayar's battle; position: layout() */
+  { const cmh = curMission(); const portrait=m.querySelector('.hero');portrait.style.backgroundImage='url(./assets/cast/'+(cmh&&/^0-[12]$/.test(cmh.id)?2:1)+'.webp)';portrait.style.backgroundSize='385% auto';portrait.style.backgroundPosition='50% 5%'; }   /* STORY: the prologue is Allayar's battle; position: layout() */
   progress();
 }
 // progress line: done fraction of the route (whole segments up to the current chapter + the done share of its missions)

@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797182991';
-import { PROPS } from './glbrig.js?v=1797182991';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797184378';
+import { PROPS } from './glbrig.js?v=1797184378';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -57,12 +57,16 @@ export class Ribbon {
     const pos = this.mesh.geometry.attributes.position; for (let i = 0; i < n; i++) { const w = (this.w0 + (this.w1 - this.w0) * i / (n - 1)) * .5 * k0; pos.setXYZ(i * 2, P[i].x - side.x * w, P[i].y, P[i].z - side.z * w); pos.setXYZ(i * 2 + 1, P[i].x + side.x * w, P[i].y, P[i].z + side.z * w); } pos.needsUpdate = true; this.mesh.geometry.computeVertexNormals(); }
   dispose() { RIBROOT.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
-// Guloyim (the only rig created with o.amulet) wears a deep-blue / gold outfit so she stands out from the red-clad maidens:
-// her baked atlas is swapped for a recoloured copy (assets/env/tex/gulayim_blue.jpg — crimson cloth -> royal blue, skin/armour kept).
-let BLUE = null;
-function blueOutfit(m) { const src = m.map; if (!BLUE) BLUE = new THREE.TextureLoader().loadAsync('./assets/env/tex/gulayim_blue.jpg').catch(() => null);
-  BLUE.then(t => { if (!t) return; t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT; t.channel = src.channel; t.anisotropy = src.anisotropy; m.map = t; m.needsUpdate = true; }); }
-import {retarget} from './showcase.js?v=1797182991';
+let portraitAtlas;
+function crimson(m){
+  m.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 baseCloth=diffuseColor.rgb;
+    float blueCloth=smoothstep(.003,.032,baseCloth.b-max(baseCloth.r,baseCloth.g)*1.12);
+    diffuseColor.rgb=mix(baseCloth,vec3(baseCloth.b*1.19,baseCloth.g*.48,baseCloth.r*.86),blueCloth);`);
+  };
+}
+import {retarget} from './showcase.js?v=1797184378';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
@@ -73,11 +77,61 @@ export class SkinRig {
     for(const m of this.mats){
       if(!detailed && !m.emissiveMap) continue;
       m.emissive.set(0);m.emissiveMap=null;m.userData.em0=m.emissive.clone();
-      if(m.name==='Material_0'){m.metalness=.32;m.roughness=.84;}
-      if(m.name==='skin_head'){m.roughness=.58;m.envMapIntensity=.55;}
-      if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.multiplyScalar(.61);}
+      if(m.name==='Material_0'){m.metalness=.34;m.roughness=.74;if(detailed)crimson(m);}
+      if(m.name==='skin_head'){
+        m.roughness=.69;m.envMapIntensity=.44;
+        if(!portraitAtlas){
+          portraitAtlas=new THREE.TextureLoader().load('./assets/cast/1.webp');
+          portraitAtlas.colorSpace=THREE.SRGBColorSpace;
+          portraitAtlas.flipY=false;
+        }
+        m.color.setRGB(1.05,.98,.96);
+        m.onBeforeCompile=shader=>{
+          shader.uniforms.faceAtlas={value:portraitAtlas};
+          shader.vertexShader='varying vec3 restHead;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestHead=position;');
+          shader.fragmentShader='uniform sampler2D faceAtlas; varying vec3 restHead;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          vec2 face=vec2(abs(vMapUv.x-.5),vMapUv.y);
+          float brow=(1.-smoothstep(.005,.025,abs(face.y-(.32-.13*face.x)))) * smoothstep(.025,.06,face.x)*(1.-smoothstep(.15,.19,face.x));
+          diffuseColor.rgb*=1.-.36*brow;
+          float lip=length((face-vec2(0.,.585))/vec2(.089,.039));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.15,.67,.69),1.-smoothstep(.57,1.,lip));
+          vec2 atlasUV=vec2(.50+restHead.x*.884,.121-(restHead.y-1.646)*.674);
+          float mask=(1.-smoothstep(.047,.062,abs(restHead.x)))*smoothstep(.064,.095,restHead.z)*smoothstep(1.548,1.571,restHead.y)*(1.-smoothstep(1.665,1.679,restHead.y));
+          vec3 ink=texture2D(faceAtlas,atlasUV).rgb;
+          diffuseColor.rgb=mix(diffuseColor.rgb,ink*.84,mask*.70);`);
+        };
+      }
+      if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.multiplyScalar(.78);m.map=m.map.clone();m.map.center.set(.5,.5);m.map.repeat.set(.81,.81);m.map.needsUpdate=true;}
     }
-    if (o.amulet && !detailed) scene.traverse(k => { if (k.isMesh && k.material.map) blueOutfit(k.material); });
+    if (o.amulet && !detailed) for(const m of this.mats) if(m.map)crimson(m);
+    if(detailed && this.B.Head) {
+      scene.updateMatrixWorld(true);
+      const gold = new THREE.MeshStandardMaterial({color:0xf5eae1,metalness:.59,roughness:.28});
+      const gem = new THREE.MeshStandardMaterial({color:0xc95334,metalness:.24,roughness:.27});
+      const beads=new THREE.Group();
+      const stone=new THREE.OctahedronGeometry(1,1);
+      const stones=new Map([[gold,[]],[gem,[]]]);
+      const add=(x,y,z,r,h,m)=>{
+        const bead=new THREE.Object3D();
+        bead.position.set(x,y,z);bead.scale.set(r,h,r);bead.updateMatrix();stones.get(m).push(bead.matrix);
+      };
+      for(let i=-5;i<=5;i++) {
+        const x=i*.011, y=1.68+Math.abs(i)*.0016,z=.121-6.5*x*x;
+        add(x,y,z,.0036,.0036,gold);
+        add(x,y-.007,z,.0037,i===0?.009:.006,i%2?gem:gold);
+      }
+      for(const sign of [-1,1])for(let i=0;i<8;i++)
+        add(sign*.075,1.65-i*.011,.078,.004,i===7?.010:.006,i%3?gold:gem);
+      for(const [mat,parts] of stones){
+        const mesh=new THREE.InstancedMesh(stone,mat,parts.length);
+        parts.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
+        mesh.frustumCulled=false;beads.add(mesh);
+      }
+      this.B.Head.attach(beads);
+      this.beadGroup=beads;
+      this.jewels={stone,gold,gem};
+    }
     this.mixer = new THREE.AnimationMixer(scene); this.acts = {}; this.cur = null;
     // procedural creatures: their bones are not the humanoid set, so the mocap library must not bind to them
     // (models_ext.vary() swaps wolf atlases painted for the old wolf-man UVs: keep this model's own map)
@@ -148,7 +202,7 @@ export class SkinRig {
     const cord = new THREE.Mesh(new THREE.TorusGeometry(.012, .003, 6, 12), gold); cord.position.y = .038; g.add(cord); this.amulet = g; this.amuletMat = gold; }
   _act(cn) { let a = this.acts[cn]; if (!a) return null; if (a === this.cur) { a = this.acts2[cn] || (this.acts2[cn] = this.mixer.clipAction(new THREE.AnimationClip(cn + '#2', -1, this.acts[cn].getClip().tracks))); if (a === this.cur) a = this.acts[cn]; } return a; }
   _fade(a, dur, loop) { const prev = this.cur; this.cur = a; a.reset(); a.enabled = true; a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !loop; a.play(); if (prev && prev !== a) a.crossFadeFrom(prev, dur, false); }
-  _shot(key, op, fade) { const g = SEG[key], a = this._act(g[0]); if (!a) return false; const D = op.dur || g[8], hT = D * (op.dur ? g[7] : g[6]); this.os = { key, act: a, a: g[1], p: g[2], h: g[3], b: g[4], rec: g[5], hT, t: 0, sp: this.hero ? 1 : 1 + (this.var - 1) * .4, D: a.getClip().duration - .002 }; this.lm = false; this._fade(a, fade, false); a.timeScale = 0; a.time = g[1]; return true; }
+  _shot(key, op, fade) { const g = SEG[key], a = this._act(g[0]); if (!a) return false; const D = op.dur || g[8], hT = op.hitAt ?? D * (op.dur ? g[7] : g[6]); this.os = { key, act: a, a: g[1], p: g[2], h: g[3], b: g[4], rec: g[5], hT, t: 0, sp: this.hero ? 1 : 1 + (this.var - 1) * .4, D: a.getClip().duration - .002 }; this.lm = false; this._fade(a, fade, false); a.timeScale = 0; a.time = g[1]; return true; }
   _warp(o, t) { if (t < o.hT) { const u = t / o.hT; if (o.hT >= .35) { if (u < .3) { const w = 1 - u / .3; return o.a + (o.p - o.a) * (1 - w * w); } const c = o.p + (o.h - o.p) * .14; if (u < .76) return o.p + (c - o.p) * ((u - .3) / .46); const w = (u - .76) / .24; return c + (o.h - c) * w * w; } if (u < .45) return o.a + (o.p - o.a) * (u / .45); const w = (u - .45) / .55; return o.p + (o.h - o.p) * w * (.4 + .6 * w); } const u = Math.min(1, (t - o.hT) / o.rec); return o.h + (o.b - o.h) * (1 - (1 - u) * (1 - u)); }
   play(name, op = {}) {
     if (this.proc) { if (this.kind === name && !op.force) return; this.kind = name; this.pt = 0; this.pop = op; return; }
@@ -282,8 +336,8 @@ export class SkinRig {
       }
     }
     if (this.mounted) { if (this.sad) { const h = this.hipY0 * .93, c = Math.cos(this.sad.pitch), sn = Math.sin(this.sad.pitch); this.body.rotation.x = this.sad.pitch; this.body.position.set(0, this.sad.y - h * c, this.sad.z - h * sn); } else this.body.position.y = this.mountY + this.bob; this.legPose(); } for (const r of this.ribbons) r.update(dt, this.root); }
-  dispose() { for (const r of this.ribbons) r.dispose(); }
+  dispose() { for (const r of this.ribbons) r.dispose(); if(this.beadGroup)for(const m of this.beadGroup.children)m.dispose(); if(this.jewels)for(const m of Object.values(this.jewels))m.dispose(); for(const m of this.mats)if(m.name==='eyes')m.map?.dispose(); }
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1797182991').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797184378').catch(e => console.warn('feel', e)), 0);
