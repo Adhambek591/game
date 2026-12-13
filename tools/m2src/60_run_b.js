@@ -176,7 +176,9 @@ RUN['7-4'] = async () => { const { DUSK } = H.moods;
   await until(() => s.helm <= 0); s.invuln = false; flash(.5); await H.bannerShow('', t('helmOff'), '', 2);
   H.objective('o_totem'); H.hint('', 6, t('h_totem')); const tt = [H.totem(-8, -140), H.totem(8, -140), H.totem(-8, -162), H.totem(8, -162)];
   G.tick = dt => { if (s.dead) return; if (tt.some(o => !o.dead)) { s.hp = Math.min(s.maxHp, s.hp + dt * 40 * ([.35, 1, 1.2][SET.diff] ?? 1)); } };
-  await until(() => tt.every(o => o.dead) && s.hp < s.maxHp * .35); G.tick = null;
+  await until(() => tt.every(o => o.dead)); G.tick = null;
+  H.objective('o_duel');
+  await until(() => s.dead || s.hp < s.maxHp * .35);
   G.freeze = true; s.invuln = true; await say([['su', 'd_su7'], ['gu', 'd_gu13']]); H.objective('o_wrestle'); await qte(9, 14, 9); G.freeze = false; s.invuln = false; s.damage(s.hp + 10, p, { crit: true }); H.soul(s);
   G.mis.flag = G.stats.deaths === d0; await wait(1.4); setMusic('off'); await H.victory(); return win(); };
 

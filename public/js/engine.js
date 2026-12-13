@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { Rig, TX } from './rig.js?v=1795777742';
-import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1795777742';
-import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1795777742';
-import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1795777742';
-import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1795777742';
-import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1795777742';
-import { t } from './i18n.js?v=1795777742';
-import { Sfx, initAudio } from './audio.js?v=1795777742';
-import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1795777742';
-import * as FX from './fx.js?v=1795777742';
-import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1795777742';
-import { GlbRig, PROPS } from './glbrig.js?v=1795777742';
-import { makeHorse, horseBase } from './horse.js?v=1795777742';
+import { Rig, TX } from './rig.js?v=1797181711';
+import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797181711';
+import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797181711';
+import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797181711';
+import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797181711';
+import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797181711';
+import { t } from './i18n.js?v=1797181711';
+import { Sfx, initAudio } from './audio.js?v=1797181711';
+import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797181711';
+import * as FX from './fx.js?v=1797181711';
+import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797181711';
+import { GlbRig, PROPS } from './glbrig.js?v=1797181711';
+import { makeHorse, horseBase } from './horse.js?v=1797181711';
 export { THREE };
 export const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -42,7 +42,7 @@ scene.add(sun, sun.target);
 const fireLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xff7a2a, 0, 22, 1.8); l.position.set(0, -50, 0); scene.add(l); return l; });
 const heroLight = new THREE.PointLight(0xffd9a8, 22, 9, 1.4); scene.add(heroLight);
 let portrait = false;
-let composer = null; export let gradePass = null; if (SET.q > 0) try { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(640, 360), .5, .7, .8)); composer.addPass(new OutputPass()); gradePass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1280, 720) }, sat: { value: 1.12 }, warm: { value: .035 }, tilt: { value: SET.q > 1 ? .4 : 0 } },
+let composer = null; export let gradePass = null; if (SET.q > 0) try { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(640, 360), .22, .53, .95)); composer.addPass(new OutputPass()); gradePass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1280, 720) }, sat: { value: 1.02 }, warm: { value: .012 }, tilt: { value: SET.q > 1 ? .4 : 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform float sat, warm, tilt; varying vec2 vUv;
   void main(){ float d = clamp((abs(vUv.y - .48) - .2) * 2.6, 0., 1.) * tilt; vec3 c = vec3(0.); float w = 0.;
@@ -56,7 +56,7 @@ export function setMood(m) {
   hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2];
   sun.color.set(m.sun[0]); sun.intensity = m.sun[1]; G.sunDir = new THREE.Vector3(...m.sunDir).normalize();
   renderer.toneMappingExposure = m.exp || 1.1; G.night = !m.ash; if (ENV.ok) { scene.environment = (m.ash || m.dawn) ? ENV.day : ENV.night; hemi.intensity = m.hemi[2] * (m.ash ? .45 : .6); } G.fireI = m.fireI || 60; G.ember = m.ember;
-  emberMat.color.set(m.ember || 0xffa040); emberMat.opacity = m.emberA || 0.9; emberMat.blending = m.ash ? THREE.NormalBlending : THREE.AdditiveBlending;
+  emberMat.color.set(m.ember || 0xffa040); emberMat.opacity = m.emberA ?? 0.9; emberMat.blending = m.ash ? THREE.NormalBlending : THREE.AdditiveBlending;
 }
 
 // ---------- Canvas textures ----------
@@ -67,7 +67,7 @@ function noiseTex(base, v) { return canvasTex(256, (g, s) => { g.fillStyle = bas
 
 // ---------- Assets ----------
 export const A = { tex: {}, props: {} };
-export const REAL = { gulayim: ['R_gulayim', 'saber'], allayar: ['R_allayar', 'saber'], surtaysha: ['R_surtaysha', 'axe', 0, 1.1], qiz: ['R_qiz', 'saber'], son: ['R_yigit', 'saber', 1], askar: ['R_askar', 'saber', 1], wolf: ['R_bori', null, 0, .95] /* author Nov 27: 'soldiers with a wolf head on the body, not four-legged wolves' — R_boriaskar = R_askar soldier body + R_bori wolf head on the askar skeleton (tools/blender/wolfsoldier/build.py): humanoid mocap, saber, no helmet. The quadruped R_bori4 is only the amulet's spectral wolf (spwolf) */, spwolf: ['R_bori4', null, 0, 1.0], mother: ['R_ona', null], archer: ['R_kamonchi', 'bow'], mage: ['R_shaman', 'staff'], qashqir: ['R_qashqir', 'axe'], qumdev: ['R_qumdev', null], qunqar: ['R_qunqar', null], qargashiq: ['R_qargashiq', 'axe'], sarbinaz: ['R_sarbinaz', 'spear'], jallod: ['R_jallod', null], otbasqan: ['R_otbasqan', 'saber'], aydarho: ['R_aydarho', null, 0, 7], shaman: ['R_shaman', 'staff'], bayimbet: ['R_yigit', null], asir: ['R_yigit', null], elder: ['R_ona', null] };
+export const REAL = { gulayim: ['L_gulayim', 'saber'], aysuliw: ['L_aysuliw_low','saber'], allayar: ['R_allayar', 'saber'], surtaysha: ['R_surtaysha', 'axe', 0, 1.1], qiz: ['R_qiz', 'saber'], son: ['R_yigit', 'saber', 1], askar: ['R_askar', 'saber', 1], wolf: ['R_bori', null, 0, .95] /* author Nov 27: 'soldiers with a wolf head on the body, not four-legged wolves' — R_boriaskar = R_askar soldier body + R_bori wolf head on the askar skeleton (tools/blender/wolfsoldier/build.py): humanoid mocap, saber, no helmet. The quadruped R_bori4 is only the amulet's spectral wolf (spwolf) */, spwolf: ['R_bori4', null, 0, 1.0], mother: ['R_ona', null], archer: ['R_kamonchi', 'bow'], mage: ['R_shaman', 'staff'], qashqir: ['R_qashqir', 'axe'], qumdev: ['R_qumdev', null], qunqar: ['R_qunqar', null], qargashiq: ['R_qargashiq', 'axe'], sarbinaz: ['L_sarbinaz_low', 'spear'], jallod: ['R_jallod', null], otbasqan: ['R_otbasqan', 'saber'], aydarho: ['R_aydarho', null, 0, 7], shaman: ['R_shaman', 'staff'], bayimbet: ['R_yigit', null], asir: ['R_yigit', null], elder: ['R_ona', null] };
 const RIBS = {};
 function fistify(src) { let sm = null; src.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); if (!sm || sm.geometry.userData.fist) return; sm.geometry.userData.fist = 1; src.updateMatrixWorld(true);
   const bones = sm.skeleton.bones, hi = bones.findIndex(b => b.name === 'RightHand'), fi = bones.findIndex(b => b.name === 'RightForeArm'); if (hi < 0 || fi < 0) return;
@@ -79,21 +79,25 @@ function fistify(src) { let sm = null; src.traverse(o => { if (o.isSkinnedMesh &
     if (t > L) { const k2 = k1.clone().add(d.clone().multiplyScalar(L).applyQuaternion(q)); const q2 = new THREE.Quaternion().setFromAxisAngle(ax, 1.4); v.sub(k2).applyQuaternion(q2).add(k2); }
     v.applyMatrix4(Mi); pos.setXYZ(i, v.x, v.y, v.z); }
   pos.needsUpdate = true; sm.geometry.computeVertexNormals(); }
-const NOFIST = new Set(['wolf', 'qumdev', 'qunqar', 'aydarho', 'jallod', 'mother', 'elder', 'asir', 'bayimbet']);
-const LAZY = new Set(['qashqir', 'qumdev', 'qunqar', 'qargashiq', 'jallod', 'aydarho', 'sarbinaz', 'otbasqan', /* bench #1: not needed for title + 0-0, loaded by missions.js w4Ensure() before any other mission */ 'allayar', 'surtaysha', 'wolf', 'spwolf', 'mother', 'archer', 'mage']);
+const NOFIST = new Set(['gulayim','aysuliw','sarbinaz', 'wolf', 'qumdev', 'qunqar', 'aydarho', 'jallod', 'mother', 'elder', 'asir', 'bayimbet']);
+const LAZY = new Set(['qashqir', 'qumdev', 'qunqar', 'qargashiq', 'jallod', 'aydarho', 'otbasqan', /* bench #1: not needed for title + 0-0, loaded by missions.js w4Ensure() before any other mission */ 'allayar', 'surtaysha', 'wolf', 'spwolf', 'mother', 'archer', 'mage']);
 const REALP = {};
 export async function ensureReal(types) { if (!A.real || /[?&]oldrig=1/.test(location.search)) return; types = types.filter(t => { if (!REAL[t] || A.real[t]) return false; const k = Object.keys(A.real).find(q => A.real[q] && REAL[q] && REAL[q][0] === REAL[t][0]); if (k) { A.real[t] = A.real[k]; return false; } return true; });   /* same GLB already loaded for another type (potion brutes = R_askar): share it */
-  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1795777742')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
+  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797181711')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
 const PROPN = ['R_horse', 'R_horse_lo', 'R_horse_far', 'R_arava', 'W_saber', 'W_axe', 'W_spear', 'W_bow', 'W_shield', 'B_yurt', 'B_house', 'B_wall', 'B_tower'];
 const GSC = { surtaysha: .92, camel: .86, qashqir: .9, allayar: 1.22, gulayim: 1.04, sarbinaz: 1.0, son: .95, qiz: .97, askar: .86, wolf: .86, archer: .86, mage: .88 };
 const GMAP = { qiz: ['qiz', 'saber'], gulayim: ['gulayim', 'saber'], allayar: ['allayar', 'saber'], sarbinaz: ['sarbinaz', 'spear'], mother: ['ona', null], son: ['yigit', 'saber', 1], askar: ['askar', 'saber', 1], wolf: ['bori', null], archer: ['kamonchi', 'bow'], mage: ['shaman', 'staff'], camel: ['tuyadev', 'axe'], qashqir: ['qashqir', 'axe'], surtaysha: ['surtaysha', 'axe'] };
 export async function loadAssets(onp) {
-  const tl = new THREE.TextureLoader(); let n = 0; const realL = Object.entries(REAL).filter(([t]) => !LAZY.has(t)), NT = 2 + PROPN.length + realL.length, BOOT_MB = 7.7; const step = () => { n++; const f = Math.min(1, n / NT); try { window.__LOAD = { mb: +(f * BOOT_MB).toFixed(1), total: BOOT_MB, done: n, files: NT }; } catch (e) { } onp(f); };   // window.__LOAD: the loading line can show "X / Y MB"
-  const envP = loadEnv(renderer).catch(e => console.warn(e));
+  const tl = new THREE.TextureLoader(); let n = 0; const realL = Object.entries(REAL).filter(([t]) => !LAZY.has(t)), NT = 2 + PROPN.length + realL.length, BOOT_MB = 16; const step = () => { n++; const f = Math.min(1, n / NT); try { window.__LOAD = { mb: +(f * BOOT_MB).toFixed(1), total: BOOT_MB, done: n, files: NT }; } catch (e) { } onp(f); };   // window.__LOAD: the loading line can show "X / Y MB"
+  ANIM.pose=await (await fetch('./assets/models/base-pose.json')).json(); const envP = loadEnv(renderer).catch(e => console.warn(e));
   await Promise.all(['ground1', 'ground2'].map(k => tl.loadAsync(`./assets/img/${k}.jpg`).then(tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; A.tex[k] = tx; }).catch(() => { A.tex[k] = TX.plaster(k === 'ground1' ? '#5a4a3a' : '#8a7458'); }).then(step)));
-  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1795777742').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
-  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1795777742').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => console.warn('real', f, err)).then(step))); }
-  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1795777742').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
+  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797181711').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
+  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797181711').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
+      const legacy={gulayim:'R_gulayim',sarbinaz:'R_sarbinaz',aysuliw:'R_qiz'}[t];
+      if(legacy) A.real[t]=await loadGLB('./assets/models/'+legacy+'.glb');
+      else console.warn('real',f,err);
+    }).then(step))); }
+  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797181711').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
 }
 
 // ---------- Unit types ----------
@@ -145,11 +149,11 @@ const LOCO = /^(Idle|Idle_Combat|Running_A|Running_C|Walking_A|Walking_Backwards
 // spacing radius used by crowd separation (horses need ~2.3 m between riders)
 const sepR = e => e.mounted ? 1.15 : e.d.heavy ? e.r * .9 : e.r * .95;
 export class Ent {
-  constructor(type, x, z, team) {
+  constructor(type, x, z, team, asPlayer=false) {
     const d = T[type]; this.d = d; this.type = type; this.team = team || d.team || 'enemy';
     this.x = x; this.z = z; this.y = 0; this.rot = Math.PI; this.r = 0.5 * (d.scale || 1); this.h = 2.0 * (d.scale || 1);
     this.maxHp = this.hp = d.hp; this.speed = d.speed || 0; this.dead = false; this.state = 'chase'; this.tm = 0; this.cd = rnd(.2, 1.2); this.stagger = 0; this.kx = 0; this.kz = 0; this.invuln = !!d.invuln; this.flash = 0; this.spawnT = 0; this.dmgMul = 1; this.spdMul = 1;
-    const mt = d.mdl || type; const gm = GMAP[mt] || GMAP[d.like], gsc = gm && A.glb && A.glb[gm[0]]; const rs = A.real && A.real[mt] && ANIM.data; const rig = this.rig = rs ? new SkinRig(A.real[mt], { wpn: d.wpn || REAL[mt][1], shield: d.noShield ? 0 : REAL[mt][2], ribbons: RIBS[mt], amulet: type === 'gulayim' }) : (gsc && gsc !== 1) ? new GlbRig(gsc, gm[1], gm[2]) : new Rig(d.like || type); const o = this.o = rig.root; this.vs = ((rig instanceof SkinRig) ? 1.18 * (REAL[mt][3] || 1) : (rig instanceof GlbRig) ? 1.18 * (GSC[mt] || 1) : (d.scale || 1) / (d.vsK || 1)) * (d.vsK || 1); o.scale.setScalar(this.vs); this.mats = rig.mats; this.mixer = { update: dt => rig.update(dt) }; this.curName = '';
+    const mt = asPlayer && type==='qiz' && A.real?.aysuliw ? 'aysuliw' : d.mdl || type; const gm = GMAP[mt] || GMAP[d.like], gsc = gm && A.glb && A.glb[gm[0]]; const rs = A.real && A.real[mt] && ANIM.data; const rig = this.rig = rs ? new SkinRig(A.real[mt], { wpn: d.wpn || REAL[mt][1], shield: d.noShield ? 0 : REAL[mt][2], ribbons: RIBS[mt], amulet: type === 'gulayim' }) : (gsc && gsc !== 1) ? new GlbRig(gsc, gm[1], gm[2]) : new Rig(d.like || type); const o = this.o = rig.root; this.vs = ((rig instanceof SkinRig) ? 1.18 * (REAL[mt][3] || 1) : (rig instanceof GlbRig) ? 1.18 * (GSC[mt] || 1) : (d.scale || 1) / (d.vsK || 1)) * (d.vsK || 1); o.scale.setScalar(this.vs); this.mats = rig.mats; this.mixer = { update: dt => rig.update(dt) }; this.curName = '';
     o.position.set(x, 0, z); o.rotation.y = this.rot; actors.add(o); this.play('Idle');
   }
   play(name, op = {}) { if (LOCO.test(name)) { this.loco = name; if (!this.inLoco || op.force) { this.inLoco = true; this.locoPick(!!op.force); } return; } this.inLoco = false; this._play(name, op); }
@@ -838,7 +842,7 @@ const heroRingTex = canvasTex(256, (g, s) => { const r = g.createRadialGradient(
 function heroMark(p) { const g = new THREE.Group(); const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: heroRingTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); ring.rotation.x = -Math.PI / 2; ring.position.y = .05; ring.scale.setScalar(2.6); g.add(ring);
   const tri = new THREE.Mesh(new THREE.ConeGeometry(.22, .4, 3), new THREE.MeshBasicMaterial({ color: 0xffd060 })); tri.rotation.x = Math.PI; tri.position.y = 3.3; g.add(tri); fxg.add(g); p.mark = { g, ring, tri }; }
 export function makePlayer(type, x, z) {
-  const p = new Ent(type, x, z, 'ally'); heroMark(p); p.maxHp = p.hp = Math.round(p.maxHp * (1 + .15 * SAVE.up.life)); G.dmgBoost = 1 + .12 * SAVE.up.sword; hudGold(); G.ents.push(p); G.player = p; p.act = null; p.iframe = 0; p.combo = 0; p.dodgeCd = 0; p.rot = Math.PI; G.hero = type; G.cam.x = x; G.cam.z = z; G.ulti = 0;
+  const p = new Ent(type, x, z, 'ally',true); heroMark(p); p.maxHp = p.hp = Math.round(p.maxHp * (1 + .15 * SAVE.up.life)); G.dmgBoost = 1 + .12 * SAVE.up.sword; hudGold(); G.ents.push(p); G.player = p; p.act = null; p.iframe = 0; p.combo = 0; p.dodgeCd = 0; p.rot = Math.PI; G.hero = type; G.cam.x = x; G.cam.z = z; G.ulti = 0;
   G.sk = { 1: { cd: 0, max: 5, on: false }, 2: { cd: 0, max: 8, on: false }, 3: { cd: 0, max: 6, on: false }, 4: { cd: 0, max: 0, on: false }, 5: { cd: 0, max: 7, on: false }, 6: { cd: 0, max: 7, on: false }, 7: { cd: 0, max: 5, on: false }, 8: { cd: 0, max: 14, on: false }, 9: { cd: 0, max: 22, on: false }, 0: { cd: 0, max: 18, on: false } }; for (const k of [6, 7, 8, 9, 0]) if (G.powers && G.powers[k]) G.sk[k].on = true; refreshSkills(); return p;
 }
 export function refreshSkills() { for (const k in G.sk) { const b = $('b' + k); if (!b) continue; b.classList.toggle('off', !G.sk[k].on); if (+k >= 6 || k === '0') b.style.display = G.sk[k].on ? 'flex' : 'none'; } skinButtons(); }
@@ -1421,7 +1425,14 @@ function update(dt) {
   hud();
 }
 const _nv = new THREE.Vector3(), _nd = new THREE.Vector3();
+import {portrait as showHero} from './showcase.js?v=1797181711';
+let studio, follow = 1;
 function render(dt, anim) {
+  if ($('title').style.display !== 'none' && A.real?.gulayim && ANIM.data) {
+    if(!studio) studio = showHero(renderer, key=>new SkinRig(A.real[key],{amulet:key==='gulayim'}),ENV.day);
+    studio(performance.now());return;
+  }
+  if(studio){studio.dispose();studio=null;}
   separate(); const still = G.paused || G.freeze; for (const e of G.ents) { if (e.gone) continue; if (e.mounted && e.hz && dt > 0 && !still) horseTick(e, dt); if (still && !e.dead && /Running|Walking/.test(e.curName)) { e.loco = 'Idle'; e._play('Idle'); } if (e.rig.motion && dt > 0) { let dr = e.rot - (e.pr ?? e.rot); while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI; e.rig.motion((e.x - (e.px ?? e.x)) / dt, (e.z - (e.pz ?? e.z)) / dt, dr / dt, e.rot, e.vs); } e.px = e.x; e.pz = e.z; e.pr = e.rot; if (anim) { /* bench #5: bodies far from the camera animate every 2nd frame (time is accumulated, so speed is unchanged) */ const lodFar = e !== G.player && !e.duel && e !== G.boss && ((e.x - camera.position.x) ** 2 + (e.z - camera.position.z) ** 2) > (SET.q === 0 ? 480 : 1100); if (lodFar && ((G.frameN + (e.lodPh ?? (e.lodPh = (Math.random() * 2) | 0))) & 1)) e.lodAcc = (e.lodAcc || 0) + dt; else { e.mixer.update(dt + (e.lodAcc || 0)); e.lodAcc = 0; } } e.o.position.set(e.x, e.y + (e.dead && e.deadT > 2.2 ? e.o.position.y : deckY(e.x, e.z)), e.z); if (e.dead && e.deadT > 2.2) e.o.position.y -= 0; e.o.rotation.y = e.rot; if (e.ln > 0 && !e.mounted && dt > 0) { e.ln -= dt; const a = Math.max(0, e.ln) / .3 * .3, f = e.lnx * Math.sin(e.rot) + e.lnz * Math.cos(e.rot), r = e.lnx * Math.cos(e.rot) - e.lnz * Math.sin(e.rot); e.o.rotation.order = 'YXZ'; e.o.rotation.x = f * a; e.o.rotation.z = -r * a; } if (e.aura) { e.aura.position.set(e.x, .06, e.z); e.aura.rotation.y += dt * 1.5; e.aura.material.opacity = .55 + Math.sin(G.time * 5 + e.x) * .2; } if (e.flash > 0) { e.flash -= dt; const v = e.flash > 0 ? 1.2 : 0; for (const m of e.mats) { const z = m.userData.em0; if (z && v === 0) m.emissive.copy(z); else m.emissive.setRGB(v, v * .8, v * .6); } } if (e.bar) { e.bar.position.set(e.x, e.h + .35 + (e.y || 0) * .8, e.z); e.bar.quaternion.copy(camera.quaternion); const k = clamp(e.hp / e.maxHp, 0, 1), BW = e.barW || 1.24; e.barFg.scale.x = Math.max(.001, BW * k); e.barFg.position.x = -BW / 2 * (1 - k); if (e.barLag) { let L = e.barLagK ?? 1; if (L < k) L = k; else if (G.time - (e.hitT || 0) > .2) L = Math.max(k, L - dt * (.35 + (L - k) * 1.6)); e.barLagK = L; e.barLag.scale.x = Math.max(.001, BW * L); e.barLag.position.x = -BW / 2 * (1 - L); } { /* QA 2b HUD: enemy bars only for the target, captains / bosses and damaged enemies within 8 m; ally bars only below 50 %; never over the HUD panels */ const P_ = G.player; let vis = !e.bg && (e.team === 'ally' ? e.hp < e.maxHp * .5 : (e === G.boss || e.hunt || e.lead || e.duel || (P_ && (e === P_.lock || e === P_.hl)) || (e.hp < e.maxHp && P_ && Math.hypot(e.x - P_.x, e.z - P_.z) < 8)));
       if (vis && window.qqHud) { /* the bar's whole on-screen box (frame + captain name) is tested against the live HUD panels (index.html #qqhud) */ _bv.copy(e.bar.position).project(camera); if (_bv.z < 1) { const W_ = innerWidth, H_ = innerHeight, sx = (_bv.x * .5 + .5) * W_, sy = (-_bv.y * .5 + .5) * H_; _bcr.setFromMatrixColumn(camera.matrixWorld, 0); _bv2.copy(e.bar.position).add(_bcr).project(camera); const u = Math.hypot((_bv2.x - _bv.x) * .5 * W_, (_bv2.y - _bv.y) * .5 * H_), pl = BW >= 2, hw = (pl ? 2.0 : BW / 2 + .08) * u; if (window.qqHud.hit(sx - hw, sy - (pl ? .75 : .16) * u, sx + hw, sy + (pl ? .3 : .16) * u)) vis = false; } } e.bar.visible = vis; } if (e.barPz) { const q = e.brokenT > 0 ? 0 : clamp(e.poise / e.poiseMax, 0, 1); e.barPz.scale.x = Math.max(.001, BW * q); e.barPz.position.x = -BW / 2 * (1 - q); } } }
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const u = clamp(f.t / f.dur, 0, 1); if (f.line) { const [A0, B0] = f.line; const ax = A0.x, az = A0.z, bx = B0.x, bz = B0.z, l = Math.hypot(bx - ax, bz - az); f.m.position.set((ax + bx) / 2, 1.3, (az + bz) / 2); f.m.scale.set(1, l, 1); f.m.rotation.set(Math.PI / 2, 0, 0); f.m.rotation.order = 'YXZ'; f.m.rotation.y = Math.atan2(bx - ax, bz - az); } else if (f.fall) f.m.position.y = f.fall * (1 - u); else { const s = f.s0 + (f.s1 - f.s0) * u; if (f.xz) f.m.scale.set(1 - u * .8, 1, 1 - u * .8); else f.m.scale.setScalar(s); f.m.material.opacity = (1 - u) * .9; } if (u >= 1) { fxg.remove(f.m); fx.splice(i, 1); } }
@@ -1430,7 +1441,11 @@ function render(dt, anim) {
   for (const f of G.fires) for (let i = 0; i < f.sp.length; i++) { const s = f.sp[i], k = 1 + Math.sin(tm * (7 + i * 2.3) + f.ph + i) * .18; s.scale.set(f.size * 1.5 * k, f.size * 2.6 * (2 - k) * .8, 1); }
   for (const m of G.markers) { m.g.children[0].scale.setScalar(m.r * (1 + Math.sin(tm * 4) * .08)); }
   const p = G.player; const cx = p ? p.x + (G.lkx || 0) : G.cam.x, cz = p ? p.z + (G.lkz || 0) : G.cam.z; G.cam.x += (cx - G.cam.x) * Math.min(1, dt * 6); G.cam.z += (cz - G.cam.z) * Math.min(1, dt * 6);
-  G.zk = Math.max(0, (G.zk || 0) - dt * .22); G.zs = (G.zs || 0) + (Math.min(.14, G.zk) - (G.zs || 0)) * Math.min(1, dt * 7); const CK = (G.camK || 1) * (1 - G.zs) * (G.ck3 || 1), H = (portrait ? 15 : 7.4) * CK, D = (portrait ? 16.8 : 13.4) * CK, F = G.cam.z - (portrait ? 2 : .2); let sx = 0, sy = 0; if (G.shake > 0) { G.shake -= dt * 1.6; sx = rnd(-1, 1) * G.shake * .6; sy = rnd(-1, 1) * G.shake * .6; }
+  G.zk = Math.max(0, (G.zk || 0) - dt * .22); G.zs = (G.zs || 0) + (Math.min(.14, G.zk) - (G.zs || 0)) * Math.min(1, dt * 7); let nearby=0;
+  if(p && !G.camFn && !p.mounted && !portrait) for(const e of G.ents) if(!e.dead && e.team==='enemy' && (p.x-e.x)**2+(p.z-e.z)**2<100) nearby++;
+  const reach=(!p||G.camFn||p.mounted||portrait)?1:G.boss?.hp>0 ? .94:Math.min(1,.72+.052*nearby);
+  follow+=(reach-follow)*(1-Math.exp(-dt*3));
+  const CK = follow * (G.camK || 1) * (1 - G.zs) * (G.ck3 || 1), H = (portrait ? 15 : 7.4) * CK, D = (portrait ? 16.8 : 13.4) * CK, F = G.cam.z - (portrait ? 2 : .2); let sx = 0, sy = 0; if (G.shake > 0) { G.shake -= dt * 1.6; sx = rnd(-1, 1) * G.shake * .6; sy = rnd(-1, 1) * G.shake * .6; }
   const CY = G.camY || 0, YW = G.camYaw || 0; camera.position.set(G.cam.x * .85 + sx + Math.sin(YW) * (D + .9), H + sy + CY, F - .9 + Math.cos(YW) * (D + .9)); camera.lookAt(G.cam.x * .85, 1.4 + CY, F - 1.8); if (G.camFn) G.camFn(camera, dt);
   { /* low follow camera: walls/merlons between the camera and the hero are cut away by the near plane (ground at the frame bottom is ~10 m away); cutscene cameras keep a tiny near plane */ camera.getWorldDirection(_nd); const gb = _nd.y < -.05 ? camera.position.y / Math.max(.2, Math.sin(Math.asin(-_nd.y) + camera.fov * Math.PI / 360)) : 1;   /* distance to the ground at the frame's bottom edge */
     const nr = G.camFn && !G.camFn.near ? .5 : Math.max(.5, Math.min(gb * .75, (p ? camera.position.distanceTo(_nv.set(p.x, 1, p.z)) : 14) - 6)); if (Math.abs(camera.near - nr) > .05) { camera.near = nr; camera.updateProjectionMatrix(); } }

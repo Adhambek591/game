@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1795777742';
-import { PROPS } from './glbrig.js?v=1795777742';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797181711';
+import { PROPS } from './glbrig.js?v=1797181711';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -62,12 +62,22 @@ export class Ribbon {
 let BLUE = null;
 function blueOutfit(m) { const src = m.map; if (!BLUE) BLUE = new THREE.TextureLoader().loadAsync('./assets/env/tex/gulayim_blue.jpg').catch(() => null);
   BLUE.then(t => { if (!t) return; t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT; t.channel = src.channel; t.anisotropy = src.anisotropy; m.map = t; m.needsUpdate = true; }); }
+import {retarget} from './showcase.js?v=1797181711';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
     this.mats = []; this.B = {}; this.sp = 1; this.kind = ''; this.var = .9 + Math.random() * .22;
     scene.traverse(k => { if (k.isMesh) { k.castShadow = true; k.frustumCulled = false; k.material = k.material.clone(); k.material.userData.em0 = k.material.emissive ? k.material.emissive.clone() : null; if (k.material.emissive) this.mats.push(k.material); } if (k.isBone) this.B[k.name] = k; });
-    if (o.amulet) scene.traverse(k => { if (k.isMesh && k.material.map) blueOutfit(k.material); });
+    const detailed=!!this.B.neck_02 && !!ANIM.pose;
+    const axes = detailed ? retarget(this.B, ANIM.pose) : null;
+    for(const m of this.mats){
+      if(!detailed && !m.emissiveMap) continue;
+      m.emissive.set(0);m.emissiveMap=null;m.userData.em0=m.emissive.clone();
+      if(m.name==='Material_0'){m.metalness=.32;m.roughness=.84;}
+      if(m.name==='skin_head'){m.roughness=.58;m.envMapIntensity=.55;}
+      if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.multiplyScalar(.61);}
+    }
+    if (o.amulet && !detailed) scene.traverse(k => { if (k.isMesh && k.material.map) blueOutfit(k.material); });
     this.mixer = new THREE.AnimationMixer(scene); this.acts = {}; this.cur = null;
     // procedural creatures: their bones are not the humanoid set, so the mocap library must not bind to them
     // (models_ext.vary() swaps wolf atlases painted for the old wolf-man UVs: keep this model's own map)
@@ -79,7 +89,9 @@ export class SkinRig {
       for (const bn in D.clips[cn]) {
         const b = this.B[bn], rs = D.rest[bn]; if (!b || !rs) continue; const T = D.clips[cn][bn];
         if (T.rotation) { const [t, v] = T.rotation; const qS = new THREE.Quaternion(...rs.r).invert(), qT = b.quaternion.clone(), q = new THREE.Quaternion(), out = new Float32Array(v.length);
-          for (let i = 0; i < t.length; i++) { q.set(v[i * 4], v[i * 4 + 1], v[i * 4 + 2], v[i * 4 + 3]); q.premultiply(qS).premultiply(qT); out[i * 4] = q.x; out[i * 4 + 1] = q.y; out[i * 4 + 2] = q.z; out[i * 4 + 3] = q.w; }
+          const basis=axes && axes[bn];
+          if(basis) qT.multiply(basis.clone().invert());
+          for (let i = 0; i < t.length; i++) { q.set(v[i * 4], v[i * 4 + 1], v[i * 4 + 2], v[i * 4 + 3]); q.premultiply(qS).premultiply(qT); if(basis)q.multiply(basis).normalize(); out[i * 4] = q.x; out[i * 4 + 1] = q.y; out[i * 4 + 2] = q.z; out[i * 4 + 3] = q.w; }
           tracks.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', t, out)); }
         if (T.translation && bn === 'Hips') { const [t, v] = T.translation, k = tgtY / (D.hipsY || 100), out = new Float32Array(v.length);
           for (let i = 0; i < t.length; i++) { out[i * 3] = b.position.x; out[i * 3 + 1] = v[i * 3 + 1] * k; out[i * 3 + 2] = b.position.z; }
@@ -97,7 +109,11 @@ export class SkinRig {
       const g = mount(h, gp, X, Y, Z); const m = PROPS[PK].clone(true); if (o.wpn === 'spear' || o.wpn === 'staff') m.position.y = -.55; if (o.wpn === 'axe') m.position.y = -.2; if (o.wpn === 'bow') { m.rotation.y = Math.PI / 2; } g.add(m); m.traverse(k => { if (k.isMesh) k.castShadow = true; }); this.wpn = g; this.wm = m; }
     const lf = this.B.LeftForeArm, lh = wp('LeftHand'); if (o.shield && lf && lh && PROPS.W_shield) { const p0 = wp('LeftForeArm'), d = lh.clone().sub(p0).normalize(); const Y = new THREE.Vector3(1, 0, .35).normalize(); Y.addScaledVector(d, -Y.dot(d)).normalize(); const Z = d.clone(), X = Y.clone().cross(Z).normalize();
       const g = mount(lf, p0.clone().lerp(lh, .6).addScaledVector(Y, .07 * S), X, Y, Z); g.add(PROPS.W_shield.clone(true)); }
-    if (o.amulet) this.addAmulet(S);
+    if (o.amulet) {
+      this.addAmulet(S);
+      // The layered costume has a pendant. Keep its attachment point for the soul effect.
+      if (detailed && this.amulet) this.amulet.children.forEach(part => { part.visible=false; });
+    }
     this.ribbons = []; const RB = o.ribbons || []; for (const r of RB) { const bn = this.B[r.bone]; if (bn) this.ribbons.push(new Ribbon(bn, r, S)); }
     scene.updateMatrixWorld(true); this.hipY0 = this.B.Hips ? this.B.Hips.getWorldPosition(new THREE.Vector3()).y : 1; this.mountY = 0; this.bob = 0;
     // ANIM LAYER state: additive bones (base pose restored before the mixer runs, so nothing accumulates), look-at, recoil spring, lean
@@ -109,6 +125,14 @@ export class SkinRig {
        so a saber / axe in that hand swept a full circle every stride. While running, the sword arm is held low with the blade trailing back and out.
        bladeL = the weapon's long axis (+Y of the mount group) in the hand bone's frame. */
     this.swordRun = !!(this.wpn && (o.wpn === 'saber' || o.wpn === 'axe')); this.bladeL = this.wpn ? new THREE.Vector3(0, 1, 0).applyQuaternion(this.wpn.quaternion).normalize() : null; this.rsw = 0; this.idleCn = 'idle'; this.lstill = false; this.mvFed = false;
+    this.coat = [];
+    for(let i=0;i<8;i++){
+      const b=this.B['Skirt'+i+'_1'];
+      if(!b || !this.B.LeftUpLeg || !this.B.RightUpLeg)continue;
+      const v=b.getWorldPosition(new THREE.Vector3());
+      const leg=v.distanceTo(wp('LeftUpLeg'))<v.distanceTo(wp('RightUpLeg'))?this.B.LeftUpLeg:this.B.RightUpLeg;
+      this.coat.push({b,leg,rest:b.quaternion.clone(),base:leg.quaternion.clone().invert(),swing:new THREE.Quaternion()});
+    }
     this.play('Idle');
   }
   // centroid of the vertices skinned to a hand bone, in bind pose (= centre of the clenched fist)
@@ -249,9 +273,17 @@ export class SkinRig {
     this.T += dt; if (this.proc) { this.pt += dt; if (this.proc === 'wolf') this._wolf(dt); else this._dragon(dt); for (const r of this.ribbons) r.update(dt, this.root); return; }
     for (const s of this.abL) s.b.quaternion.copy(s.q);
     const o = this.os; if (o) { o.t += dt * o.sp; o.act.time = cl(this._warp(o, o.t), 0, o.D); if (o.key === '_GetUp' && o.t >= o.hT + o.rec) { this.kd = false; this.os = null; const nx = this.next || ['Idle_Combat', {}]; this.next = null; this.kind = ''; this.play(nx[0], nx[1]); } } else if (this.lm) this._loco(dt);
-    this.mixer.update(dt); if (this.post) this.post(this); for (const s of this.abL) s.q.copy(s.b.quaternion); this._layer(dt); if (this.mounted) { if (this.sad) { const h = this.hipY0 * .93, c = Math.cos(this.sad.pitch), sn = Math.sin(this.sad.pitch); this.body.rotation.x = this.sad.pitch; this.body.position.set(0, this.sad.y - h * c, this.sad.z - h * sn); } else this.body.position.y = this.mountY + this.bob; this.legPose(); } for (const r of this.ribbons) r.update(dt, this.root); }
+    this.mixer.update(dt); if (this.post) this.post(this); for (const s of this.abL) s.q.copy(s.b.quaternion); this._layer(dt);
+    if(this.coat.length) {
+      for(const c of this.coat){
+        _q.copy(c.leg.quaternion).multiply(c.base);
+        c.swing.slerp(_q,1-Math.exp(-dt*14));
+        c.b.quaternion.identity().slerp(c.swing,.68).multiply(c.rest);
+      }
+    }
+    if (this.mounted) { if (this.sad) { const h = this.hipY0 * .93, c = Math.cos(this.sad.pitch), sn = Math.sin(this.sad.pitch); this.body.rotation.x = this.sad.pitch; this.body.position.set(0, this.sad.y - h * c, this.sad.z - h * sn); } else this.body.position.y = this.mountY + this.bob; this.legPose(); } for (const r of this.ribbons) r.update(dt, this.root); }
   dispose() { for (const r of this.ribbons) r.dispose(); }
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1795777742').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797181711').catch(e => console.warn('feel', e)), 0);

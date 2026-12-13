@@ -1,10 +1,10 @@
-import { G, $, T, THREE, loadAssets, start, setMood, clearLevel, ground, yurt, house, wall, debris, crate, banner, fire, ravine, gate, marker, makePlayer, refreshSkills, spawn, enemies, hitCircle, telegraph, A, woodMat, decor, water, ghostRider, ensureReal, hintRaw, toggleMount, SAVE, saveGame, UPG, addGold, hudGold, ADS, SET, saveSet, shoot, ringFx, burst, num, flash, setBoss, wait, until, qte, world, breakable, potionAI, soulToAmulet } from './engine.js?v=1795777742';
-import { t, setLang, lang, L, has } from './i18n.js?v=1795777742';
-import { place } from './env.js?v=1795777742';
-import * as SC from './scenery.js?v=1795777742';
-import { Sfx, initAudio, setMusic, duck, setVol, playTitle, VOL, setVolume, playVoice, waitVoice, preloadVoice, bindMedia, unbindMedia } from './audio.js?v=1795777742';
-import { initMap, flyFor, endStars, credits, saveStars } from './map.js?v=1795777742';
-import { initMissions, runMission } from './missions.js?v=1795777742';
+import { G, $, T, THREE, loadAssets, start, setMood, clearLevel, ground, yurt, house, wall, debris, crate, banner, fire, ravine, gate, marker, makePlayer, refreshSkills, spawn, enemies, hitCircle, telegraph, A, woodMat, decor, water, ghostRider, ensureReal, hintRaw, toggleMount, SAVE, saveGame, UPG, addGold, hudGold, ADS, SET, saveSet, shoot, ringFx, burst, num, flash, setBoss, wait, until, qte, world, breakable, potionAI, soulToAmulet } from './engine.js?v=1797181711';
+import { t, setLang, lang, L, has } from './i18n.js?v=1797181711';
+import { place } from './env.js?v=1797181711';
+import * as SC from './scenery.js?v=1797181711';
+import { Sfx, initAudio, setMusic, duck, setVol, playTitle, VOL, setVolume, playVoice, waitVoice, preloadVoice, bindMedia, unbindMedia } from './audio.js?v=1797181711';
+import { initMap, flyFor, endStars, credits, saveStars } from './map.js?v=1797181711';
+import { initMissions, runMission } from './missions.js?v=1797181711';
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const qs = new URLSearchParams(location.search);
 T.son.follow = true;
@@ -372,7 +372,7 @@ const CHAP = { 1: () => mission1(), 2: chapter2, 3: chapter3, 4: chapter4, 5: ch
 function texts() { if ($('tshop')) $('tshop').textContent = t('shopT') + '  🪙 ' + SAVE.gold; $('tname').textContent = t('title'); $('tsub').textContent = t('sub'); $('tplay').textContent = t('play'); $('tcont').textContent = t('cont'); if ($('daily')) $('daily').textContent = '🎁 ' + t('daily', { d: $('daily').dataset.d, g: $('daily').dataset.g }); if ($('tbook')) $('tbook').textContent = '📜 ' + t('book'); if ($('tset')) $('tset').textContent = '⚙ ' + t('setT'); $('loadtxt').textContent = ready ? '' : t('loading'); document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('sel', b.dataset.l === lang)); }
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 let ready = false, saved = null, prog = null; try { saved = localStorage.getItem('qq_lang'); prog = localStorage.getItem('qq_prog'); } catch (e) { }
-const nav = (navigator.language || 'kaa').slice(0, 2); setLang(qs.get('lang') || saved || ({ ru: 'ru', en: 'en', uz: 'uz' }[nav] || 'qq'));
+const nav = (navigator.language || 'kaa').slice(0, 2); setLang(qs.get('lang') || saved || 'uz');
 { const b = document.createElement('button'); b.className = 'btn alt'; b.id = 'tset'; b.onclick = openSet; document.getElementById('tbox').appendChild(b); }
 
 // ---- Kunlik sovg'a ----

@@ -3,11 +3,11 @@
 // wrecks, bevelled crates, jars, sacks, bones, cairns, torches) and caravan-trail dressing. Everything is lazy: nothing touches
 // engine.js exports at module-evaluation time (engine.js <-> fx.js import cycle).
 import * as THREE from 'three';
-import { mergeGeometries } from '../assets/vendor/jsm/utils/BufferGeometryUtils.js?v=1795777742';
-import { G, SET, world, fxg, scene, camera, renderer, A, gradePass } from './engine.js?v=1795777742';
-import { ENV, pbrMat, place, roadX, applyLight } from './env.js?v=1795777742';
-import { makeHorse } from './horse.js?v=1795777742';
-import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1795777742';
+import { mergeGeometries } from '../assets/vendor/jsm/utils/BufferGeometryUtils.js?v=1797181711';
+import { G, SET, world, fxg, scene, camera, renderer, A, gradePass } from './engine.js?v=1797181711';
+import { ENV, pbrMat, place, roadX, applyLight } from './env.js?v=1797181711';
+import { makeHorse } from './horse.js?v=1797181711';
+import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797181711';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 export const U = { t: { value: 0 }, px: { value: 400 }, glow: { value: .3 } };
@@ -51,8 +51,8 @@ const TEAM = {   // author Nov 26: enemies clearly DARKER, our side clearly LIGH
   ally: { rim: 0xfff0d0, k: .5, sat: 1.06, tint: [1.2, 1.17, 1.1], ring: 0 },    // light clothes + soft warm edge (no glowing halo: gfx3 removed k 1.35 / sat 1.3)
   enemy: { rim: 0xff4a2a, k: .42, sat: .82, tint: [.64, .62, .66], ring: 0 },   // dark, desaturated cloth; thin red-orange edge keeps the silhouette off dark ground
   elite: { rim: 0xff3a20, k: .62, sat: .86, tint: [.72, .66, .66], ring: 0x8a1810 },
-  hero: { rim: 0xfff0c8, k: .45, sat: 1.06, tint: [1.1, 1.1, 1.14], ring: 0xffc64a },
-  npc: { rim: 0xfff0d0, k: .38, sat: 1.04, tint: [1.14, 1.12, 1.07], ring: 0 },
+  hero: { rim: 0xfff0c8, k: .23, sat: 1.02, tint: [1.04, 1.04, 1.07], ring: 0xffc64a },
+  npc: { rim: 0xfff0d0, k: .14, sat: 1.0, tint: [1.04, 1.03, 1.0], ring: 0 },
 };
 function unitMeshes() {
   if (!blobs) {
