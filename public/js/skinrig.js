@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797181711';
-import { PROPS } from './glbrig.js?v=1797181711';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797182743';
+import { PROPS } from './glbrig.js?v=1797182743';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -62,7 +62,7 @@ export class Ribbon {
 let BLUE = null;
 function blueOutfit(m) { const src = m.map; if (!BLUE) BLUE = new THREE.TextureLoader().loadAsync('./assets/env/tex/gulayim_blue.jpg').catch(() => null);
   BLUE.then(t => { if (!t) return; t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT; t.channel = src.channel; t.anisotropy = src.anisotropy; m.map = t; m.needsUpdate = true; }); }
-import {retarget} from './showcase.js?v=1797181711';
+import {retarget} from './showcase.js?v=1797182743';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
@@ -286,4 +286,4 @@ export class SkinRig {
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1797181711').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797182743').catch(e => console.warn('feel', e)), 0);

@@ -1,7 +1,7 @@
 // Real PBR environment from Poly Haven (CC0): HDRI lighting, PBR ground/wall/wood textures, scanned props.
 import * as THREE from 'three';
-import { RGBELoader } from '../assets/vendor/jsm/loaders/RGBELoader.js?v=1797181711';
-import { GLTFLoader } from '../assets/vendor/jsm/loaders/GLTFLoader.js?v=1797181711';
+import { RGBELoader } from '../assets/vendor/jsm/loaders/RGBELoader.js?v=1797182743';
+import { GLTFLoader } from '../assets/vendor/jsm/loaders/GLTFLoader.js?v=1797182743';
 export const ENV = { pbr: {}, mod: {}, day: null, night: null, ok: false };
 const B = './assets/env/';
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -95,6 +95,11 @@ const _o = new THREE.Object3D(), _m = new THREE.Matrix4();
 function buildDress(world, list, Q) {
   const groups = {}; for (const it of list) (groups[it.name + '|' + it.idx] || (groups[it.name + '|' + it.idx] = [])).push(it);
   for (const k in groups) { const items = groups[k], [name, idx] = k.split('|'), part = ENV.mod[name][+idx];
+    if (name === 'grass_medium_01' && part.material.emissive) {
+      part.material.emissive.setHex(0x53532a);
+      part.material.roughness = 1;
+      part.material.normalScale?.set(.42, .42);
+    }
     const m = new THREE.InstancedMesh(part.geometry, part.material, items.length); m.castShadow = Q > 1 || (Q > 0 && /boulder|trunk/.test(name)); m.receiveShadow = true; m.userData.dress = { items, mw: part.mw }; setDress(m, null); world.add(m); }
 }
 function setDress(m, hf, wet = -1e9) { const { items, mw } = m.userData.dress;
@@ -128,7 +133,19 @@ export const LIGHTS = {
 const OVR = { m_dusk: { sun: [0xffb066, 3.9], hemi: [0xa0b6e2, 0x5c4230, 1.65], fog: [0xd4ae84, 52, 150], exp: 1.0, envI: .45, sat: 1.16, osat: .9, vib: .2, warm: .012, con: .32, cmul: 1.1, piv: .4, sh: [.9, .96, 1.1], hi: [1.07, 1.0, .88], dust: 0xffcf98, sky: { top: 0x34528e, hor: 0xf6c48c, cloud: 0xffdcb4, sun: 0xffb466 } } };
 const GRADE_FS = `uniform sampler2D tDiffuse; uniform vec2 res; uniform float sat, warm, tilt, con, vib, cmul, piv, osat; uniform vec3 shc, hic; varying vec2 vUv;
   void main(){ float d = clamp((abs(vUv.y - .48) - .2) * 2.6, 0., 1.) * tilt; vec3 c = vec3(0.); float w = 0.;
-    if (d < .001) { c = texture2D(tDiffuse, vUv).rgb; w = 1.; } else for (int i = -4; i <= 4; i++) for (int j = -1; j <= 1; j++) { vec2 o = vec2(float(j) * 1.6, float(i)) * d * 2.2 / res; float k = 1. - abs(float(i)) / 5.; c += texture2D(tDiffuse, vUv + o).rgb * k; w += k; }
+    if (d < .001) {
+      c = texture2D(tDiffuse, vUv).rgb;
+      vec2 px = vec2(.62) / res;
+      vec3 north = texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb;
+      vec3 south = texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb;
+      vec3 east = texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb;
+      vec3 west = texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb;
+      vec3 Y = vec3(.299,.587,.114);
+      vec2 diff = abs(vec2(dot(north-south,Y),dot(east-west,Y)));
+      vec3 along = mix(north+south, east+west, smoothstep(-.12,.12,diff.x-diff.y));
+      c = mix(c, .5*along, .55*smoothstep(.04,.21,max(diff.x,diff.y)));
+      w = 1.;
+    } else for (int i = -4; i <= 4; i++) for (int j = -1; j <= 1; j++) { vec2 o = vec2(float(j) * 1.6, float(i)) * d * 2.2 / res; float k = 1. - abs(float(i)) / 5.; c += texture2D(tDiffuse, vUv + o).rgb * k; w += k; }
     c /= w; float l = dot(c, vec3(.299, .587, .114)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
     float ch = mx - mn, hu = ch < 1e-4 ? 0. : (mx == c.r ? mod((c.g - c.b) / ch, 6.) : mx == c.g ? (c.b - c.r) / ch + 2. : (c.r - c.g) / ch + 4.) / 6.;
     float wo = smoothstep(.022, .06, hu) * (1. - smoothstep(.12, .16, hu)); c = mix(vec3(l), c, sat * mix(1., osat, wo) * (1. + vib * (1. - clamp(ch * 2.2, 0., 1.)))); c = max(c, 0.);

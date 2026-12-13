@@ -275,7 +275,32 @@ const TUT = (() => {
       const am = ST.find(o => o.id === 'amu'); if (am) { const i0 = am.init; am.init = () => { try { toCrowd(SP, 6.8, -23, -1.6); } catch (e) { } i0(); }; } }
     R.total = ST.filter(o => !o.need || o.need()).length + 1;
     setMusic('calm'); await ban(3); if (!alive(R)) return; mstart();
-    await say(TUT4 ? [['gu', 'tu3_d1']] : [['gu', 'tu3_d1'], ['ays', 'tu3_d2'], ['gu', 'tu3_d3']]); if (!alive(R)) return;
+    // Establish the teacher's eyeline, then ease back to the normal follow camera.
+    const trainee = P(), prevCamera = G.camFn, startShot = performance.now();
+    T1.rot = Math.atan2(trainee.x - T1.x, trainee.z - T1.z);
+    trainee.rot = Math.atan2(T1.x - trainee.x, T1.z - trainee.z);
+    // Dialogue pauses target tracking. Clear the pre-turn neck angle on both actors.
+    for (const e of [T1, trainee]) {
+      e.pr = e.rot;
+      if (e.rig) e.rig.lookY = e.rig.lookP = e.rig.ly = e.rig.lp = 0;
+    }
+    const normalPos = new THREE.Vector3(), normalRot = new THREE.Quaternion();
+    let departing = 0;
+    const introCamera = cam => {
+      const now = performance.now(), u = departing ? Math.min(1, (now - departing) / 800) : 0;
+      if (u >= 1 || G.player !== trainee || !alive(R)) { G.camFn = prevCamera; return; }
+      normalPos.copy(cam.position); normalRot.copy(cam.quaternion);
+      const push = .35 * Math.exp(-(now - startShot) / 1800);
+      cam.position.set(.78, 1.86, 5.48 + push);
+      cam.lookAt(T1.x - .37, 1.27, T1.z - .22);
+      const k = u*u*(3-2*u);
+      cam.position.lerp(normalPos,k);
+      cam.quaternion.slerp(normalRot,k);
+    };
+    G.camFn = introCamera;
+    await say(TUT4 ? [['gu', 'tu3_d1']] : [['gu', 'tu3_d1'], ['ays', 'tu3_d2'], ['gu', 'tu3_d3']]);
+    departing = performance.now();
+    if (!alive(R)) { if (G.camFn === introCamera) G.camFn = prevCamera; return; }
     for (const o of ST) { await step(R, o); if (!alive(R)) return; }
     // ---- final: friendly duel with Sárbinaz (everything combined; she yields) ----
     R.k++; reveal('bA', 'bD', 'bP'); focus([]);

@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { Rig, TX } from './rig.js?v=1797181711';
-import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797181711';
-import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797181711';
-import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797181711';
-import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797181711';
-import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797181711';
-import { t } from './i18n.js?v=1797181711';
-import { Sfx, initAudio } from './audio.js?v=1797181711';
-import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797181711';
-import * as FX from './fx.js?v=1797181711';
-import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797181711';
-import { GlbRig, PROPS } from './glbrig.js?v=1797181711';
-import { makeHorse, horseBase } from './horse.js?v=1797181711';
+import { Rig, TX } from './rig.js?v=1797182743';
+import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797182743';
+import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797182743';
+import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797182743';
+import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797182743';
+import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797182743';
+import { t } from './i18n.js?v=1797182743';
+import { Sfx, initAudio } from './audio.js?v=1797182743';
+import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797182743';
+import * as FX from './fx.js?v=1797182743';
+import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797182743';
+import { GlbRig, PROPS } from './glbrig.js?v=1797182743';
+import { makeHorse, horseBase } from './horse.js?v=1797182743';
 export { THREE };
 export const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -49,7 +49,7 @@ let composer = null; export let gradePass = null; if (SET.q > 0) try { composer 
     if (d < .001) { c = texture2D(tDiffuse, vUv).rgb; w = 1.; } else for (int i = -4; i <= 4; i++) for (int j = -1; j <= 1; j++) { vec2 o = vec2(float(j) * 1.6, float(i)) * d * 2.2 / res; float k = 1. - abs(float(i)) / 5.; c += texture2D(tDiffuse, vUv + o).rgb * k; w += k; }
     c /= w; float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, sat); c += vec3(warm, warm * .45, -warm * .6) * (1. - l * .5);
     c = (c - .5) * 1.08 + .51; vec2 q = vUv - .5; c *= 1. - dot(q, q) * .28; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }); composer.addPass(gradePass); } catch (e) { composer = null; }
-function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); if (gradePass) gradePass.uniforms.res.value.set(w, h); camera.aspect = w / h; portrait = h > w; camera.fov = portrait ? 44 : 34; camera.updateProjectionMatrix(); }
+function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); if (gradePass) renderer.getDrawingBufferSize(gradePass.uniforms.res.value); camera.aspect = w / h; portrait = h > w; camera.fov = portrait ? 44 : 34; camera.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 export function setMood(m) {
   scene.background = new THREE.Color(m.bg); scene.fog = new THREE.Fog(m.bg, m.fog[0], m.fog[1]);
@@ -83,7 +83,7 @@ const NOFIST = new Set(['gulayim','aysuliw','sarbinaz', 'wolf', 'qumdev', 'qunqa
 const LAZY = new Set(['qashqir', 'qumdev', 'qunqar', 'qargashiq', 'jallod', 'aydarho', 'otbasqan', /* bench #1: not needed for title + 0-0, loaded by missions.js w4Ensure() before any other mission */ 'allayar', 'surtaysha', 'wolf', 'spwolf', 'mother', 'archer', 'mage']);
 const REALP = {};
 export async function ensureReal(types) { if (!A.real || /[?&]oldrig=1/.test(location.search)) return; types = types.filter(t => { if (!REAL[t] || A.real[t]) return false; const k = Object.keys(A.real).find(q => A.real[q] && REAL[q] && REAL[q][0] === REAL[t][0]); if (k) { A.real[t] = A.real[k]; return false; } return true; });   /* same GLB already loaded for another type (potion brutes = R_askar): share it */
-  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797181711')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
+  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797182743')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
 const PROPN = ['R_horse', 'R_horse_lo', 'R_horse_far', 'R_arava', 'W_saber', 'W_axe', 'W_spear', 'W_bow', 'W_shield', 'B_yurt', 'B_house', 'B_wall', 'B_tower'];
 const GSC = { surtaysha: .92, camel: .86, qashqir: .9, allayar: 1.22, gulayim: 1.04, sarbinaz: 1.0, son: .95, qiz: .97, askar: .86, wolf: .86, archer: .86, mage: .88 };
 const GMAP = { qiz: ['qiz', 'saber'], gulayim: ['gulayim', 'saber'], allayar: ['allayar', 'saber'], sarbinaz: ['sarbinaz', 'spear'], mother: ['ona', null], son: ['yigit', 'saber', 1], askar: ['askar', 'saber', 1], wolf: ['bori', null], archer: ['kamonchi', 'bow'], mage: ['shaman', 'staff'], camel: ['tuyadev', 'axe'], qashqir: ['qashqir', 'axe'], surtaysha: ['surtaysha', 'axe'] };
@@ -91,13 +91,13 @@ export async function loadAssets(onp) {
   const tl = new THREE.TextureLoader(); let n = 0; const realL = Object.entries(REAL).filter(([t]) => !LAZY.has(t)), NT = 2 + PROPN.length + realL.length, BOOT_MB = 16; const step = () => { n++; const f = Math.min(1, n / NT); try { window.__LOAD = { mb: +(f * BOOT_MB).toFixed(1), total: BOOT_MB, done: n, files: NT }; } catch (e) { } onp(f); };   // window.__LOAD: the loading line can show "X / Y MB"
   ANIM.pose=await (await fetch('./assets/models/base-pose.json')).json(); const envP = loadEnv(renderer).catch(e => console.warn(e));
   await Promise.all(['ground1', 'ground2'].map(k => tl.loadAsync(`./assets/img/${k}.jpg`).then(tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; A.tex[k] = tx; }).catch(() => { A.tex[k] = TX.plaster(k === 'ground1' ? '#5a4a3a' : '#8a7458'); }).then(step)));
-  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797181711').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
-  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797181711').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
+  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797182743').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
+  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797182743').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
       const legacy={gulayim:'R_gulayim',sarbinaz:'R_sarbinaz',aysuliw:'R_qiz'}[t];
       if(legacy) A.real[t]=await loadGLB('./assets/models/'+legacy+'.glb');
       else console.warn('real',f,err);
     }).then(step))); }
-  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797181711').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
+  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797182743').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
 }
 
 // ---------- Unit types ----------
@@ -1305,6 +1305,7 @@ function w3UI() {
   cpEl = document.createElement('div'); cpEl.id = 'w3cp'; btns.appendChild(cpEl);
   // swipe on the right half of the screen = dodge that way; double tap = roll
   const SW = {}; addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !P() || busy() || e.clientX < innerWidth * .46 || (e.target.closest && e.target.closest('.ab,#joy,button,.ov,#dlg,#map,#set,#pause,a,input'))) return; SW[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+  addEventListener('pointercancel', e => { delete SW[e.pointerId]; }, true);
   addEventListener('pointerup', e => { const s = SW[e.pointerId]; if (!s) return; delete SW[e.pointerId]; const dx = e.clientX - s.x, dy = e.clientY - s.y, l = Math.hypot(dx, dy), dtm = performance.now() - s.t; const p = P(); if (!p) return;
     if (l > 42 && dtm < 380) { w3Dodge(p, false, { x: dx / l, z: dy / l }); G.tapT = 0; } else if (l < 18 && dtm < 260) { const now = performance.now(); if (now - (G.tapT || 0) < 320) { w3Dodge(p, true); G.tapT = 0; } else G.tapT = now; } }, true);
 }
@@ -1328,11 +1329,31 @@ addEventListener('keyup', e => { if (e.code === 'KeyJ' || e.code === 'Space') G.
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = 1; const m = { KeyJ: 'A', Space: 'A', KeyK: 'D', ShiftLeft: 'D', Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Digit6: 6, Digit7: 7, Digit8: 8, Digit9: 9, Digit0: 0, KeyH: 'M' }[e.code]; if (m) { doAct(m); e.preventDefault(); } if (e.code === 'Enter' && G.onEnter) G.onEnter(); });
 addEventListener('keyup', e => { keys[e.code] = 0; });
 const jz = $('joy'), jb = $('jb'), jk = $('jk');
-function joyMove(e) { const r = jb.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy), m = 48; if (l > m) { dx = dx / l * m; dy = dy / l * m; } jk.style.transform = `translate(${dx}px,${dy}px)`; if (l < 8) { joy.x = joy.z = 0; } else { joy.x = dx / m; joy.z = dy / m; } }   /* 8 px dead zone (bench #9); the base already floats to the thumb on pointerdown */
-jz.addEventListener('pointerdown', e => { initAudio(); joy.id = e.pointerId; jz.setPointerCapture(e.pointerId); const zr = jz.getBoundingClientRect(); jb.style.left = clamp(e.clientX - zr.left - 60, 6, zr.width - 126) + 'px'; jb.style.bottom = 'auto'; jb.style.top = clamp(e.clientY - zr.top - 60, 6, zr.height - 126) + 'px'; joyMove(e); });
+function joyMove(e) { const r = jb.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy), m = 48 * r.width / jb.offsetWidth; if (l > m) { dx = dx / l * m; dy = dy / l * m; } jk.style.transform = `translate(${dx*48/m}px,${dy*48/m}px)`; if (l < 8) { joy.x = joy.z = 0; } else { joy.x = dx / m; joy.z = dy / m; } }   /* 8 px dead zone (bench #9); the base already floats to the thumb on pointerdown */
+jz.addEventListener('pointerdown', e => {
+  if (joy.id != null) return;
+  initAudio(); joy.id = e.pointerId;
+  try { jz.setPointerCapture(e.pointerId); } catch {}
+  const zr = jz.getBoundingClientRect(), r = jb.getBoundingClientRect();
+  jb.style.left = clamp(e.clientX - zr.left - r.width / 2, 6, zr.width - r.width - 6) + 'px';
+  jb.style.bottom = 'auto';
+  jb.style.top = clamp(e.clientY - zr.top - jb.offsetHeight + r.height / 2, 6 + r.height - jb.offsetHeight, zr.height - jb.offsetHeight - 6) + 'px';
+  joyMove(e);
+});
 jz.addEventListener('pointermove', e => { if (e.pointerId === joy.id) joyMove(e); });
 const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.z = 0; jk.style.transform = ''; };
 jz.addEventListener('pointerup', joyEnd); jz.addEventListener('pointercancel', joyEnd);
+jz.addEventListener('lostpointercapture', joyEnd);
+function clearInput() {
+  joyEnd({ pointerId: joy.id });
+  for (const k in keys) keys[k] = 0;
+  G.tapT = G.holdA = 0;
+  jb.style.left = jb.style.top = jb.style.bottom = '';
+}
+window.addEventListener('blur', clearInput);
+window.addEventListener('pagehide', clearInput);
+window.addEventListener('orientationchange', clearInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
 [['bA', 'A'], ['bD', 'D'], ['b1', 1], ['b2', 2], ['b3', 3], ['b4', 4], ['b5', 5], ['b6', 6], ['b7', 7], ['b8', 8], ['b9', 9], ['b0', 0], ['bM', 'M']].forEach(([id, k]) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doAct(k); }));
 $('qbtn').addEventListener('pointerdown', e => { e.preventDefault(); doAct('A'); });
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -1425,7 +1446,7 @@ function update(dt) {
   hud();
 }
 const _nv = new THREE.Vector3(), _nd = new THREE.Vector3();
-import {portrait as showHero} from './showcase.js?v=1797181711';
+import {portrait as showHero} from './showcase.js?v=1797182743';
 let studio, follow = 1;
 function render(dt, anim) {
   if ($('title').style.display !== 'none' && A.real?.gulayim && ANIM.data) {
