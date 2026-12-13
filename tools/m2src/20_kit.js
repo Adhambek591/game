@@ -185,8 +185,11 @@ async function duel(o) {
   if (o.nonLethal) { const d0 = e.damage.bind(e); e.damage = (a, s, f) => { if (e.yield) return 0; const r = d0(a, s, f); if (e.hp < e.maxHp * o.nonLethal) { e.hp = Math.max(1, Math.round(e.maxHp * o.nonLethal)); e.yield = true; } return r; }; }
   P.x = o.x; P.z = o.z + R * .45; P.act = null; P.face(e.x - P.x, e.z - P.z); e.rot = Math.atan2(P.x - e.x, P.z - e.z); if (G.cam) { G.cam.x = P.x; G.cam.z = P.z; }
   H.setCP(P.x, P.z); G.freeze = true; P.play('Idle'); e.play(o.mounted ? 'Idle' : 'Cheer', { once: true, force: true }); Sfx.horn();
+  const obj0 = $('obj').textContent;
+  M.aim = () => e.dead ? null : e;
+  $('obj').textContent = '⚔ ' + t('duelO', { n: t(o.name) });
   await H.bannerShow(t('duelT'), t(o.name), t(o.title || ''), 2.6); if (o.intro) await say(o.intro);
-  const obj0 = $('obj').textContent; G.freeze = false; setBoss(e); setMusic('boss'); H.objective(''); $('obj').textContent = '⚔ ' + t('duelO', { n: t(o.name) });
+  G.freeze = false; setBoss(e); setMusic('boss'); H.objective(''); $('obj').textContent = '⚔ ' + t('duelO', { n: t(o.name) });
   let last = P.hp, hit = false, d0 = G.stats.deaths; const t0 = G.time, prev = G.tick;
   G.mis.aim = () => e.dead ? null : e;
   G.tick = dt => { if (prev) prev(dt); if (P.hp < last - .5 || G.stats.deaths > d0) hit = true; last = P.hp;

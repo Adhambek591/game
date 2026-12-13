@@ -270,7 +270,11 @@ const TUT = (() => {
     ];
     // bench #8: four steps (attack, parry / dodge, amulet, duel); no demo and one line of talk before the first step, so her first hit lands within ~12 s. ?tut8=1 plays the long 8-step version.
     const TUT4 = !/[?&]tut8=1/.test(location.search);
-    if (TUT4) { const K = ['light', 'parry', 'amu']; for (let i = ST.length - 1; i >= 0; i--) if (!K.includes(ST[i].id)) ST.splice(i, 1);
+    if (TUT4) { const K = ['move', 'light', 'parry', 'amu']; for (let i = ST.length - 1; i >= 0; i--) if (!K.includes(ST[i].id)) ST.splice(i, 1);
+      const move=ST.find(o=>o.id==='move');
+      move.demo=null;
+      const mark=move.init;
+      move.init=()=>{mark();G.guideTiger();};
       const li = ST.find(o => o.id === 'light'); if (li) { li.demo = null; const b0 = li.btn; li.btn = () => [joyId(), ...b0()]; }
       const am = ST.find(o => o.id === 'amu'); if (am) { const i0 = am.init; am.init = () => { try { toCrowd(SP, 6.8, -23, -1.6); } catch (e) { } i0(); }; } }
     R.total = ST.filter(o => !o.need || o.need()).length + 1;

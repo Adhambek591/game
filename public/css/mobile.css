@@ -69,7 +69,7 @@ html body #title #tbox{position:absolute!important;left:auto!important;right:4vw
 #rot b:after{position:absolute;content:"";bottom:5px;left:10px;width:12px;height:2px;background:#edc584}
 
 #challenge:not(:empty){
- position:absolute;top:calc(var(--st) + 65px);right:calc(var(--sr) + 12px);
+ max-width:min(44vw,330px);box-sizing:border-box;position:absolute;top:calc(var(--st) + 65px);right:calc(var(--sr) + 12px);
  text-align:right;white-space:pre-line;color:#ffe8ae;font:600 clamp(11px,1.34vw,16px)/1.55 system-ui;
  padding:4px 10px 4px 24px;border-right:2px solid #ecc578;
  background:linear-gradient(90deg,transparent,#10182de0 13%,#10182df5);

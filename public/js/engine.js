@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { Rig, TX } from './rig.js?v=1797184378';
-import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797184378';
-import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797184378';
-import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797184378';
-import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797184378';
-import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797184378';
-import { t } from './i18n.js?v=1797184378';
-import { Sfx, initAudio } from './audio.js?v=1797184378';
-import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797184378';
-import * as FX from './fx.js?v=1797184378';
-import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797184378';
-import { GlbRig, PROPS } from './glbrig.js?v=1797184378';
-import { makeHorse, horseBase } from './horse.js?v=1797184378';
+import { Rig, TX } from './rig.js?v=1797190923';
+import { EffectComposer } from '../assets/vendor/jsm/postprocessing/EffectComposer.js?v=1797190923';
+import { RenderPass } from '../assets/vendor/jsm/postprocessing/RenderPass.js?v=1797190923';
+import { UnrealBloomPass } from '../assets/vendor/jsm/postprocessing/UnrealBloomPass.js?v=1797190923';
+import { ShaderPass } from '../assets/vendor/jsm/postprocessing/ShaderPass.js?v=1797190923';
+import { OutputPass } from '../assets/vendor/jsm/postprocessing/OutputPass.js?v=1797190923';
+import { t } from './i18n.js?v=1797190923';
+import { Sfx, initAudio } from './audio.js?v=1797190923';
+import { ENV, loadEnv, pbrMat, groundMat, dressGround, loadGLB, place } from './env.js?v=1797190923';
+import * as FX from './fx.js?v=1797190923';
+import { SkinRig, ANIM, RIBROOT } from './skinrig.js?v=1797190923';
+import { GlbRig, PROPS } from './glbrig.js?v=1797190923';
+import { makeHorse, horseBase } from './horse.js?v=1797190923';
 export { THREE };
 export const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -83,7 +83,7 @@ const NOFIST = new Set(['gulayim','aysuliw','sarbinaz', 'wolf', 'qumdev', 'qunqa
 const LAZY = new Set(['qashqir', 'qumdev', 'qunqar', 'qargashiq', 'jallod', 'aydarho', 'otbasqan', /* bench #1: not needed for title + 0-0, loaded by missions.js w4Ensure() before any other mission */ 'allayar', 'surtaysha', 'wolf', 'spwolf', 'mother', 'archer', 'mage']);
 const REALP = {};
 export async function ensureReal(types) { if (!A.real || /[?&]oldrig=1/.test(location.search)) return; types = types.filter(t => { if (!REAL[t] || A.real[t]) return false; const k = Object.keys(A.real).find(q => A.real[q] && REAL[q] && REAL[q][0] === REAL[t][0]); if (k) { A.real[t] = A.real[k]; return false; } return true; });   /* same GLB already loaded for another type (potion brutes = R_askar): share it */
-  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797184378')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
+  await Promise.all(types.map(t => { const f = REAL[t][0], P = REALP[f] || (REALP[f] = loadGLB('./assets/models/' + f + '.glb?v=1797190923')); return P.then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(err => { delete REALP[f]; console.warn('real', t, err); }); })); }
 const PROPN = ['R_horse', 'R_horse_lo', 'R_horse_far', 'R_arava', 'W_saber', 'W_axe', 'W_spear', 'W_bow', 'W_shield', 'B_yurt', 'B_house', 'B_wall', 'B_tower'];
 const GSC = { surtaysha: .92, camel: .86, qashqir: .9, allayar: 1.22, gulayim: 1.04, sarbinaz: 1.0, son: .95, qiz: .97, askar: .86, wolf: .86, archer: .86, mage: .88 };
 const GMAP = { qiz: ['qiz', 'saber'], gulayim: ['gulayim', 'saber'], allayar: ['allayar', 'saber'], sarbinaz: ['sarbinaz', 'spear'], mother: ['ona', null], son: ['yigit', 'saber', 1], askar: ['askar', 'saber', 1], wolf: ['bori', null], archer: ['kamonchi', 'bow'], mage: ['shaman', 'staff'], camel: ['tuyadev', 'axe'], qashqir: ['qashqir', 'axe'], surtaysha: ['surtaysha', 'axe'] };
@@ -91,13 +91,13 @@ export async function loadAssets(onp) {
   const tl = new THREE.TextureLoader(); let n = 0; const realL = Object.entries(REAL).filter(([t]) => !LAZY.has(t)), NT = 2 + PROPN.length + realL.length, BOOT_MB = 16; const step = () => { n++; const f = Math.min(1, n / NT); try { window.__LOAD = { mb: +(f * BOOT_MB).toFixed(1), total: BOOT_MB, done: n, files: NT }; } catch (e) { } onp(f); };   // window.__LOAD: the loading line can show "X / Y MB"
   ANIM.pose=await (await fetch('./assets/models/base-pose.json')).json(); const envP = loadEnv(renderer).catch(e => console.warn(e));
   await Promise.all(['ground1', 'ground2'].map(k => tl.loadAsync(`./assets/img/${k}.jpg`).then(tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; A.tex[k] = tx; }).catch(() => { A.tex[k] = TX.plaster(k === 'ground1' ? '#5a4a3a' : '#8a7458'); }).then(step)));
-  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797184378').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
-  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797184378').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
+  await Promise.all(PROPN.map(n => loadGLB('./assets/props/' + n + '.glb?v=1797190923').then(s => { s.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); if (n[0] === 'R') { s.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s); const g = new THREE.Group(); s.position.y -= bb.min.y; s.position.x -= (bb.min.x + bb.max.x) / 2; s.position.z -= (bb.min.z + bb.max.z) / 2; g.add(s); s = g; } A.props[n] = PROPS[n] = s; }).catch(() => { }).then(step)));
+  A.real = {}; if (!/[?&]oldrig=1/.test(location.search)) { try { ANIM.data = await (await fetch('./assets/models/anims.json')).json(); } catch (err) { console.warn('anims', err); } await Promise.all(Object.entries(REAL).filter(([t]) => !LAZY.has(t)).map(([t, [f]]) => loadGLB('./assets/models/' + f + '.glb?v=1797190923').then(s => { if (!NOFIST.has(t) && REAL[t][1]) fistify(s); A.real[t] = s; }).catch(async err => {
       const legacy={gulayim:'R_gulayim',sarbinaz:'R_sarbinaz',aysuliw:'R_qiz'}[t];
       if(legacy) A.real[t]=await loadGLB('./assets/models/'+legacy+'.glb');
       else console.warn('real',f,err);
     }).then(step))); }
-  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797184378').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
+  await envP; A.glb = {}; if (!/[?&]oldrig=1/.test(location.search)) await Promise.all(Object.entries(GMAP).filter(([t]) => !REAL[t] || (!A.real[t] && !LAZY.has(t))).map(([t, [f]]) => A.glb[f] ? 0 : (A.glb[f] = 1, loadGLB('./assets/models/' + f + '.glb?v=1797190923').then(sc => { A.glb[f] = sc; }).catch(e => { A.glb[f] = null; console.warn('glb', f, e); }))));
 }
 
 // ---------- Unit types ----------
@@ -193,6 +193,13 @@ export class Ent {
         if (this.d.armor && this.state !== 'recover') { amt *= this.d.armor; if (!op.silent && Math.random() < .6) sparks(this.x + sx / sl * .5, this.h * .6, this.z + sz / sl * .5, 0xcfd8e8, 5, 5); }
         if (!op.crit && !this.d.heavy && !this.mounted && (this.state === 'block' || (this.d.block && this.state === 'chase' && Math.random() < this.d.block * (this.team === 'enemy' ? DK([.4, 1, 1.4]) : 1)))) { blocked = true; amt *= .2; try { Sfx.block && Sfx.block('block', { x: this.x, z: this.z }); } catch (e_) { } if (this.state !== 'block' || this.tm < .45) { this.state = 'block'; this.tm = .45; } if (Math.random() < .4) this.cd = Math.min(this.cd, .2); sparks(this.x + sx / sl * .5, this.h * .6, this.z + sz / sl * .5, 0xe8f0ff, 10, 6); if (!op.silent && src === P) num(this, tx('block'), 'n'); }
       } else if (op.gb && this.state === 'block') this.state = 'chase'; }
+    if(amt>0 && !blocked && G.mis && P?.type==='gulayim'){
+      if(me && src?.team==='enemy' && G.mis.ward>G.time){
+        G.mis.ward=0;amt*=.4;burst(P.x,1,P.z,0x60dbff,2);
+      }else if(src===P && this.team==='enemy' && G.mis.tigerStrike>G.time){
+        G.mis.tigerStrike=0;amt*=1.4;sparks(this.x,1,this.z,0xffaf38,12,7);
+      }
+    }
     if (this.brokenT > 0) amt *= 1.5; else if (this.punT > G.time && src === P) { amt *= 1.35; op = { ...op, pz: (op.pz ?? 1) * 2 }; }
     if (me && P.act && P.act.kind === 'atk' && src && src.team === 'enemy') amt *= DK([1, 1.1, 1.3]);
     if (this.team === 'ally' && src && src.team === 'enemy') amt *= (me ? [.42, .65, 1.15] : [.55, 1, 1.5])[SET.diff] ?? 1; if (this.team === 'enemy' && src && src.team === 'ally') amt *= [1.8, 1, .85][SET.diff] ?? 1; amt = Math.round(amt); this.hp -= amt; this.flash = .12;
@@ -962,7 +969,108 @@ function updatePlayer(p, dt) {
 
 // ---------- Combat feel: perfect dodge, poise break, elites, heavy attacks, wolf spirit, indicators ----------
 const canCancel = a => !a || a.kind === 'atk' || a.kind === 'block' || (a.kind === 'hvy' && a.hit) || (/^(spin|cast|chain|cleave|sweep|slamP|bash)$/.test(a.kind) && a.t > a.dur * .6);
-function perfectDodge(p, src) { if (G.time < (G.pdT || 0)) return; G.pdT = G.time + 1.2; G.slow = Math.max(G.slow || 0, .45); p.counterT = G.time + 1.8; p.counterTg = src; p.iframe = Math.max(p.iframe, .6); p.dodgeCd = 0; num(p, tx('perfect'), 'c'); ringFx(p.x, p.z, 2.6, 0x9fd8ff); burst(p.x, 1.2, p.z, 0x9fd8ff, 2); Sfx.power(); G.zk = Math.max(G.zk || 0, .12); G.ulti = Math.min(100, G.ulti + 8); vib(20); G.stats.pd = (G.stats.pd || 0) + 1; }
+// Arslon's companion. Reuse one instanced mesh across encounters and levels.
+const spiritWords={
+ uz:["Arslon","Yo‘lbars ruhi","Keyingi zarardan 60% himoya","Keyingi zarbaga +40%","To‘rt zarba — himoya. Aniq chap ber — kuch ol."],
+ kaa:["Arıslan","Jolbarıs ruwxı","Kelesi zıyannan 60% qorǵaw","Kelesi soqqıǵa +40%","Tórt soqqı — qorǵaw. Dál qashıp kúsh al."],
+ ru:["Арслан","Дух тигра","Следующий урон −60%","Следующий удар +40%","Четыре удара дают защиту. Точный уворот даёт силу."],
+ en:["Arslan","Tiger spirit","Next hit taken −60%","Next hit dealt +40%","Land four hits for protection. Dodge perfectly for power."]
+};
+let spirit,flight,seals;
+// Three triangular charms orbit the character while the spirit is active.
+function tickSeals(){
+  const m=G.mis,p=G.player;
+  const left=Math.max(m?.ward||0,m?.tigerStrike||0)-G.time;
+  if(!(left>0)||p?.type!=='gulayim'||p.dead||p.mounted||G.flying){
+    if(seals?.parent)fxg.remove(seals);
+    return;
+  }
+  if(!seals){
+    const v=[];
+    for(let i=0;i<3;i++){
+      const a=i*Math.PI*2/3;
+      for(const [x,y] of [[-.16,.13],[.16,.13],[.16,.13],[0,-.14],[0,-.14],[-.16,.13]]){
+        v.push(Math.sin(a)+x*Math.cos(a),y,Math.cos(a)-x*Math.sin(a));
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+    seals=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({transparent:true,depthWrite:false}));
+  }
+  if(!seals.parent)fxg.add(seals);
+  seals.position.set(p.x,(p.y||0)+.86+.12*Math.sin(G.time*4),p.z);
+  seals.rotation.y=G.time*2;
+  seals.material.color.setHex(m.tigerStrike>G.time?0xffc956:0x77faff);
+  seals.material.opacity=Math.min(1,left*2);
+}
+function tigerModel(){
+  const mesh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),
+    new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),64);
+  mesh.frustumCulled=false;
+  mesh.name='ArslanTiger';
+  const o=new THREE.Object3D(),color=new THREE.Color();
+  const amber=0xff9725,ivory=0xfff5c9,ink=0x24163a;
+  let n;
+  function part(x,y,z,a,b,c,col=amber,pitch=0,roll=0){
+    o.position.set(x,y,z);o.scale.set(a,b,c);o.rotation.set(pitch,0,roll);o.updateMatrix();
+    mesh.setMatrixAt(n,o.matrix);mesh.setColorAt(n++,color.setHex(col));
+  }
+  mesh.pose=(u)=>{
+    n=0;
+    const phase=u*Math.PI*5, rise=Math.sin(phase)*.05;
+    part(0,.92,0,.36,.38,1.04);
+    part(0,.79,0,.31,.24,.87,ivory);
+    part(0,1.09,.68,.38,.4,.52,amber,-.38);
+    part(0,1.29,1,.41,.38,.39);
+    part(0,1.1,1.29,.23,.16,.2,ivory);
+    part(0,1.2,1.45,.1,.066,.054,ink);
+    for(const s of [-1,1]){
+      part(.26*s,1.57,.93,.116,.134,.083,ink,0,-s*.3);
+      part(.32*s,1.21,1.09,.142,.18,.19,ivory);
+      part(.19*s,1.35,1.325,.081,.04,.049,ink,0,s*.35);
+      for(let j=0;j<5;j++)part(s*.322,1.04,-.57+j*.27,.071,.30,.064,ink,(j-2)*.22,s*.45);
+      for(const front of [-1,1]){
+        const a=Math.sin(phase+s*.46+(front===1?0:Math.PI))*.66;
+        const z=front*.62,y=.88+front*rise;
+        const kneeY=y-.37*Math.cos(a),kneeZ=z+.37*Math.sin(a);
+        const b=a*.65-front*.44;
+        part(s*.225,(y+kneeY)/2,(z+kneeZ)/2,.171,.36,.19,amber,-a);
+        part(s*.225,kneeY-.2*Math.cos(b),kneeZ+.2*Math.sin(b),.103,.28,.11,amber,-b);
+        part(s*.225,kneeY-.39*Math.cos(b),kneeZ+.39*Math.sin(b)+.065,.115,.093,.18,ivory);
+      }
+    }
+    for(let j=0;j<10;j++)part(.22*Math.sin(phase*.6-j*.38)*j/10,.95+.38*Math.sin(j*.48)-.013*j,-.8-j*.142,.073,.095,.143,j%2?ink:amber);
+    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
+  };
+  return mesh;
+}
+function showTiger(p,x,z,dur){
+  if(!spirit)spirit=tigerModel();
+  const angle=Math.atan2(x-p.x,z-p.z);
+  flight={x:p.x+1.45*Math.cos(angle),z:p.z-1.45*Math.sin(angle),tx:x,tz:z,dur,t:0};
+  spirit.rotation.y=Math.atan2(x-flight.x,z-flight.z);
+  fxg.add(spirit);tickTiger(0);
+}
+G.guideTiger=()=>showTiger(G.player,0,-8.5,2.8);
+function tickTiger(dt){
+  if(!flight||!spirit.parent)return;
+  const f=flight,u=Math.min(1,(f.t+=dt)/f.dur);
+  if(u>=1){fxg.remove(spirit);flight=null;return;}
+  spirit.position.set(f.x+(f.tx-f.x)*u,.08+.17*Math.abs(Math.sin(u*Math.PI*2.5)),f.z+(f.tz-f.z)*u);
+  spirit.material.opacity=.95*Math.min(1,u*9,(1-u)*5);
+  spirit.pose(u);
+  if(dt>0 && Math.floor(f.t*9)!==Math.floor((f.t-dt)*9))
+    sparks(spirit.position.x,.44,spirit.position.z,0xffc656,2,1.6);
+}
+function tigerGift(p,foe,kind){
+  const m=G.mis;
+  if(!m?.started||!(m.c>0)||p.type!=='gulayim'||G.flying||G.paused||p.dead||p.mounted)return;
+  m[kind]=G.time+(kind==='ward'?5:3);
+  showTiger(p,foe.x,foe.z,.94);
+  ringFx(p.x,p.z,2.3,kind==='ward'?0x66eaff:0xffaf38);
+  if(!G.noAmulet)p.amuGlow=1;
+}
+function perfectDodge(p, src) { if (G.time < (G.pdT || 0)) return; G.pdT = G.time + 1.2; tigerGift(p,src,'tigerStrike'); G.slow = Math.max(G.slow || 0, .45); p.counterT = G.time + 1.8; p.counterTg = src; p.iframe = Math.max(p.iframe, .6); p.dodgeCd = 0; num(p, tx('perfect'), 'c'); ringFx(p.x, p.z, 2.6, 0x9fd8ff); burst(p.x, 1.2, p.z, 0x9fd8ff, 2); Sfx.power(); G.zk = Math.max(G.zk || 0, .12); G.ulti = Math.min(100, G.ulti + 8); vib(20); G.stats.pd = (G.stats.pd || 0) + 1; }
 function breakPoise(e) { w3KitCancel(e); const T0 = e.d.heavy ? 2.4 : 3; e.pzImm = G.time + T0 + ((e.d.heavy || e.hunt || e.lead || e.duel || e === G.boss) ? 18 : 5); e.brokenT = T0; e.stagger = T0; e.poise = 0; e.state = 'chase'; e.clearTele(); if (e.yM) e.y = 0; e.castT = 0; e.castFn = null; e.play('Hit_A', { once: true, force: true, ts: .5 }); num(e, tx('brk'), 'c'); Sfx.big(); G.slow = Math.max(G.slow || 0, .3); G.shake = Math.max(G.shake, .5); G.zk = Math.max(G.zk || 0, .12); ringFx(e.x, e.z, e.r * 3 + 1.5, 0xffe070); sparks(e.x, e.h * .8, e.z, 0xffe070, 22, 8); G.stats.brk = (G.stats.brk || 0) + 1; }
 function plate(e, nameKey) { if (e.bar) fxg.remove(e.bar); let ro = 30; const g = new THREE.Group(), W = 2.0, mk = (c, w, h, y, z, op = 1) => { const m = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.scale.set(w, h, 1); m.position.set(0, y, z); m.renderOrder = ro++; g.add(m); return m; };
   mk(0xffc23a, W + .16, .3, 0, 0); mk(0x161010, W + .05, .19, 0, .004); const lag = mk(0xffffff, W, .15, 0, .007), fg = mk(0xff2a1e, W, .15, 0, .01), pzb = mk(0x161010, W + .05, .08, -.25, .004), pz = mk(0xffb020, W, .05, -.25, .01);
@@ -1407,6 +1515,7 @@ function trialHit(p,foe){
   t.streak=G.time<t.until?t.streak+1:1;
   t.until=G.time+3.2;
   if(t.streak%4===0){
+    tigerGift(p,foe,'ward');
     const gain=p.type==='gulayim'?12:8;
     G.ulti=Math.min(100,G.ulti+gain);
     if(p.type==='sarbinaz')p.st=Math.min(p.stMax,p.st+15);
@@ -1437,6 +1546,13 @@ function trialHUD(p){
     if(!t.paid)label='◇ '+words[t.mode]+'  '+t.progress+'/'+t.target+'  ·  '+t.reward+' 🪙';
     else if(t.done>G.time)label='✓ '+words[4]+'  +'+t.reward+' 🪙';
     if(t.streak>=2)label+=(label?'\n':'')+'×'+t.streak+'  ·  '+words[3]+'  '+(t.streak%4)+'/4';
+  }
+  if(t && p.type==='gulayim' && !p.mounted){
+    const w=spiritWords[document.documentElement.lang]||spiritWords.uz,m=G.mis;
+    if(!t.intro)t.intro=G.time+6;
+    const perks=[m.ward>G.time?w[2]+' · '+Math.ceil(m.ward-G.time)+'s':'',m.tigerStrike>G.time?w[3]+' · '+Math.ceil(m.tigerStrike-G.time)+'s':''].filter(Boolean);
+    if(perks.length)label='✦ '+w[1]+'\n'+perks.join('\n');
+    else if(m.id==='1-1' && t.intro>G.time && !t.streak && !t.paid)label=w[0]+'  ·  '+w[1]+'\n'+w[4];
   }
   if(trialLast!==label){trialLast=label;trialPanel.textContent=label;}
 }
@@ -1513,7 +1629,7 @@ function update(dt) {
   // separation
   for (let i = 0; i < G.ents.length; i++) { const a = G.ents[i]; if (sepSkip(a)) continue; const an = a.team === 'npc'; for (let j = i + 1; j < G.ents.length; j++) { const b = G.ents[j]; if (sepSkip(b)) continue; const bn = b.team === 'npc'; if (an && bn) continue; const dx = b.x - a.x, dz = b.z - a.z, rr = sepR(a) + sepR(b), d2 = dx * dx + dz * dz; if (d2 < rr * rr && d2 > 1e-5) { const d = Math.sqrt(d2), push = (rr - d) * .5, ux = dx / d, uz = dz / d; const wa = an ? 2 : bn ? 0 : sepW(a, b, p), wb = bn ? 2 : an ? 0 : sepW(b, a, p); a.x -= ux * push * wa; a.z -= uz * push * wa; b.x += ux * push * wb; b.z += uz * push * wb; } } }
   for (const e of G.ents) { if (e.dead || e.gone) continue; if (e.cryT > 0) { e.cryT -= dt; if (Math.random() < .12) burst(e.x, 1.2, e.z, 0xff8030, .6); } const v = Math.min(20, Math.hypot(e.x - (e.mx ?? e.x), e.z - (e.mz ?? e.z)) / Math.max(dt, 1e-4)); e.spd = (e.spd || 0) * .72 + v * .28; e.mx = e.x; e.mz = e.z; if (e.inLoco) e.locoPick(false); }
-  tickChunks(dt); tickSouls(dt); tickCorpses(dt);
+  tickChunks(dt); tickTiger(dt); tickSeals(); tickSouls(dt); tickCorpses(dt);
   // projectiles
   for (let i = G.proj.length - 1; i >= 0; i--) { const q = G.proj[i]; q.x += q.vx * dt; q.z += q.vz * dt; q.life -= dt; q.m.position.set(q.x, 1.4, q.z); let hit = q.life <= 0; if (!hit) for (const e of G.ents) { if (e.dead || !hostile(q.team, e.team)) continue; if (Math.hypot(e.x - q.x, e.z - q.z) < q.r + e.r) { if (!(e === G.player && e.shield > 0)) e.damage(q.dmg, q.src, { kb: 2, proj: 1 }); else ringFx(e.x, e.z, 1.6, 0x66ccff); hit = true; try { Sfx.arrowHit && Sfx.arrowHit('body', { x: q.x, z: q.z }); } catch (e_) { } break; } } if (!hit) for (const c of G.colC) if (Math.hypot(c.x - q.x, c.z - q.z) < c.r) { hit = true; try { Sfx.arrowHit && Sfx.arrowHit('wood', { x: q.x, z: q.z }); } catch (e_) { } break; } if (hit) { fxg.remove(q.m); G.proj.splice(i, 1); } }
   // telegraphs
@@ -1527,7 +1643,7 @@ function update(dt) {
   hud();
 }
 const _nv = new THREE.Vector3(), _nd = new THREE.Vector3();
-import {portrait as showHero} from './showcase.js?v=1797184378';
+import {portrait as showHero} from './showcase.js?v=1797190923';
 let studio, follow = 1;
 function render(dt, anim) {
   if ($('title').style.display !== 'none' && A.real?.gulayim && ANIM.data) {

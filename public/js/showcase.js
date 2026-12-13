@@ -130,6 +130,15 @@ export function portrait(renderer, create, env) {
     chest.rotateOnAxis(axis,.016*Math.sin(time*1.76));
     const up=new T.Vector3(0,1,0).applyQuaternion(head.getWorldQuaternion(new T.Quaternion()).invert());
     head.rotateOnAxis(up,.055+.038*Math.sin(time*.72));
+    if(idx===0){
+      const right=new T.Vector3(1,0,0).applyQuaternion(head.getWorldQuaternion(new T.Quaternion()).invert());
+      head.rotateOnAxis(right,.087+.012*Math.sin(time*1.16));
+      head.rotateZ(.031+.017*Math.sin(time*.85));
+      if(rig.gazeMap){
+        const look=Math.tanh(4*Math.sin(time*1.14));
+        rig.gazeMap.offset.set(.016*look,-.011+.006*Math.sin(time*1.87));
+      }
+    }
     const h=rig.hgt;
     cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
     const vertical=cam.aspect<1;

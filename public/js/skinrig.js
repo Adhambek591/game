@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797184378';
-import { PROPS } from './glbrig.js?v=1797184378';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797190923';
+import { PROPS } from './glbrig.js?v=1797190923';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -66,7 +66,7 @@ function crimson(m){
     diffuseColor.rgb=mix(baseCloth,vec3(baseCloth.b*1.19,baseCloth.g*.48,baseCloth.r*.86),blueCloth);`);
   };
 }
-import {retarget} from './showcase.js?v=1797184378';
+import {retarget} from './showcase.js?v=1797190923';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
@@ -79,7 +79,8 @@ export class SkinRig {
       m.emissive.set(0);m.emissiveMap=null;m.userData.em0=m.emissive.clone();
       if(m.name==='Material_0'){m.metalness=.34;m.roughness=.74;if(detailed)crimson(m);}
       if(m.name==='skin_head'){
-        m.roughness=.69;m.envMapIntensity=.44;
+        m.roughness=.82;m.envMapIntensity=.56;
+        m.emissive.setRGB(.019,.009,.006);m.userData.em0.copy(m.emissive);
         if(!portraitAtlas){
           portraitAtlas=new THREE.TextureLoader().load('./assets/cast/1.webp');
           portraitAtlas.colorSpace=THREE.SRGBColorSpace;
@@ -93,16 +94,23 @@ export class SkinRig {
           shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
           vec2 face=vec2(abs(vMapUv.x-.5),vMapUv.y);
           float brow=(1.-smoothstep(.005,.025,abs(face.y-(.32-.13*face.x)))) * smoothstep(.025,.06,face.x)*(1.-smoothstep(.15,.19,face.x));
-          diffuseColor.rgb*=1.-.36*brow;
+          diffuseColor.rgb*=1.-.08*brow;
           float lip=length((face-vec2(0.,.585))/vec2(.089,.039));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.15,.67,.69),1.-smoothstep(.57,1.,lip));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.22,.59,.66),1.-smoothstep(.57,1.,lip));
           vec2 atlasUV=vec2(.50+restHead.x*.884,.121-(restHead.y-1.646)*.674);
           float mask=(1.-smoothstep(.047,.062,abs(restHead.x)))*smoothstep(.064,.095,restHead.z)*smoothstep(1.548,1.571,restHead.y)*(1.-smoothstep(1.665,1.679,restHead.y));
           vec3 ink=texture2D(faceAtlas,atlasUV).rgb;
-          diffuseColor.rgb=mix(diffuseColor.rgb,ink*.84,mask*.70);`);
+          float eyeZone=length((vec2(abs(restHead.x),restHead.y)-vec2(.031,1.646))/vec2(.021,.010));
+          float detail=smoothstep(.52,1.,eyeZone);
+          diffuseColor.rgb=mix(diffuseColor.rgb,ink,mask*.38*detail);
+          diffuseColor.rgb=pow(diffuseColor.rgb,vec3(.88))*vec3(1.04,.97,.96);`);
         };
       }
-      if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.multiplyScalar(.78);m.map=m.map.clone();m.map.center.set(.5,.5);m.map.repeat.set(.81,.81);m.map.needsUpdate=true;}
+      if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.setRGB(.73,.65,.59);m.map=m.map.clone();m.map.center.set(.5,.5);m.map.repeat.set(.84,.84);this.gazeMap=m.map;m.map.offset.y=-.011;m.map.needsUpdate=true;
+        m.onBeforeCompile=shader=>{
+          shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+            vMapUv.x-=sign(position.x)*.083;`);
+        };}
     }
     if (o.amulet && !detailed) for(const m of this.mats) if(m.map)crimson(m);
     if(detailed && this.B.Head) {
@@ -340,4 +348,4 @@ export class SkinRig {
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1797184378').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797190923').catch(e => console.warn('feel', e)), 0);
