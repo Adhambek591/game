@@ -85,6 +85,8 @@ export function portrait(renderer, create, env) {
     rig.aimBone(arm,elbow,new T.Vector3(sign*.24,-1,-.04));
     rig.aimBone(elbow,hand,new T.Vector3(sign*.1,-1,.32));
   }
+    rig.studioPose=rig.abL.map(s=>[s.b,s.b.quaternion.clone()]);
+    time=0;
   }
   rack.querySelector('#prevHero').onclick=()=>pick(-1);
   rack.querySelector('#nextHero').onclick=()=>pick(1);
@@ -123,6 +125,7 @@ export function portrait(renderer, create, env) {
     const dt=Math.min(.06,(now-last)*.001);last=now;time+=dt;
     angle+=(desired-angle)*(1-Math.exp(-12*dt));
     rig.root.rotation.y=angle+Math.sin(time*.55)*.055;
+    for(const [bone,base] of rig.studioPose)bone.quaternion.copy(base);
     chest.quaternion.copy(upright);
     head.quaternion.copy(gaze);
     rig.root.updateMatrixWorld(true);
@@ -139,6 +142,7 @@ export function portrait(renderer, create, env) {
         rig.gazeMap.offset.set(.016*look,-.011+.006*Math.sin(time*1.87));
       }
     }
+    if(idx===0)rig.signal(time%7.5);
     const h=rig.hgt;
     cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
     const vertical=cam.aspect<1;

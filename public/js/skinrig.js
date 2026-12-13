@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797191624';
-import { PROPS } from './glbrig.js?v=1797191624';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797192587';
+import { PROPS } from './glbrig.js?v=1797192587';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -66,7 +66,7 @@ function crimson(m){
     diffuseColor.rgb=mix(baseCloth,vec3(baseCloth.b*1.19,baseCloth.g*.48,baseCloth.r*.86),blueCloth);`);
   };
 }
-import {retarget} from './showcase.js?v=1797191624';
+import {retarget} from './showcase.js?v=1797192587';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
@@ -300,6 +300,38 @@ export class SkinRig {
   _add(n, yaw, pitch, roll) { const s = this.ab[n]; if (!s || (Math.abs(yaw) + Math.abs(pitch) + Math.abs(roll) < 1e-4)) return; _e.set(pitch, yaw, roll); _d.setFromEuler(_e); _q2.copy(s.pi).multiply(_d).multiply(s.pw); s.b.quaternion.premultiply(_q2); }
   _aimAxis(bn, axL, dir, w) { const b = this.B[bn]; if (!b || !axL || w <= 0) return; b.updateMatrixWorld(true); const qw = b.getWorldQuaternion(new THREE.Quaternion()), cur = axL.clone().applyQuaternion(qw); const nw = new THREE.Quaternion().setFromUnitVectors(cur, dir).multiply(qw); const nl = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(nw); b.quaternion.slerp(nl, Math.min(1, w)); b.updateMatrixWorld(true); }
   _aim(bn, cn, dir, w) { const b = this.B[bn], c = this.B[cn]; if (!b || !c || w <= 0) return; _q2.copy(b.quaternion); this.aimBone(b, c, dir); if (w < 1) { const t = b.quaternion.clone(); b.quaternion.copy(_q2).slerp(t, w); b.updateMatrixWorld(true); } }
+  // Local-space signal: gather at the heart, look ahead, sweep the arm outward.
+  signal(t,weight=1){
+    const ramp=(a,b)=>THREE.MathUtils.smoothstep(t,a,b);
+    const lift=weight*ramp(.1,.88)*(1-ramp(3.15,4.25));
+    if(lift<=0)return;
+    const reach=ramp(1.56,2.56),turn=ramp(1.22,2.06);
+    const sign=-this.sideR;
+    const nod=ramp(.29,.91)*(1-ramp(.99,1.6));
+    this._add('Spine',sign*(turn*.23-.09)*lift,.095*nod*lift,-sign*.04*lift);
+    this._add('Head',sign*(turn*.29-.03)*lift,(nod*.16-.065*turn)*lift,.045*lift);
+    this.root.updateMatrixWorld(true);
+    const q=this.root.getWorldQuaternion(new THREE.Quaternion());
+    const dir=(x,y,z)=>new THREE.Vector3(sign*x,y,z).applyQuaternion(q);
+    this._aim('LeftArm','LeftForeArm',dir(.21+.11*reach,-.82+.27*reach,.52+.18*reach),lift);
+    this._aim('LeftForeArm','LeftHand',dir(-.79+.80*reach,.57+.22*reach,.18+.32*reach),lift);
+  }
+  _settle(dt){
+    if(!this.heroBow)return;
+    const v=this.mv/(this.hgt/1.75*this.wsc||1);
+    const free=!this.mounted&&!this.os&&!this.kd&&!this.isDead&&!this.blockT;
+    if(!free){this.striding=false;this.brake=0;return;}
+    if(v>2.6){this.striding=true;this.brake=0;}
+    if(this.striding && v<.65){this.striding=false;this.brake=.52;}
+    if(this.brake>0){
+      const u=1-this.brake/.52;
+      const bend=Math.sin(u*Math.PI*1.7)*(1-u);
+      this._add('Spine',-.13*bend,.33*bend,.05*bend);
+      this._add('Head',.07*bend,-.15*bend,0);
+      this._add('LeftArm',0,-.34*bend,.21*bend);
+      this.brake=Math.max(0,this.brake-dt);
+    }
+  }
   _loco(dt) { const sc = this.hgt / 1.75 * this.wsc || 1, v = this.mv / sc, lx = this.lvx / sc, lz = this.lvz / sc;
     /* author Nov 26 ('NPCs that just stand are running in place'): a walk / run was asked for but the body is not moving (crowd push-back, pinned at a wall,
        a script that keeps calling Running_A, a blocked path) -> stand in the idle / combat-idle pose until it really moves (hysteresis 0.2 / 0.45 m/s,
@@ -397,6 +429,13 @@ export class SkinRig {
     for (const s of this.abL) s.b.quaternion.copy(s.q);
     const o = this.os; if (o) { o.t += dt * o.sp; o.act.time = cl(this._warp(o, o.t), 0, o.D); if (o.key === '_GetUp' && o.t >= o.hT + o.rec) { this.kd = false; this.os = null; const nx = this.next || ['Idle_Combat', {}]; this.next = null; this.kind = ''; this.play(nx[0], nx[1]); } } else if (this.lm) this._loco(dt);
     this.mixer.update(dt); if (this.post) this.post(this); for (const s of this.abL) s.q.copy(s.b.quaternion); this._layer(dt);
+    this._settle(dt);
+    if(this.signalAt!=null){
+      const now=performance.now();
+      const weight=this.signalEnd==null?1:1-THREE.MathUtils.smoothstep(now-this.signalEnd,0,360);
+      if(weight>0)this.signal(((now-this.signalAt)*.001)%6.8,weight);
+      else this.signalAt=this.signalEnd=null;
+    }
     if(this.coat.length) {
       for(const c of this.coat){
         _q.copy(c.leg.quaternion).multiply(c.base);
@@ -409,4 +448,4 @@ export class SkinRig {
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1797191624').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797192587').catch(e => console.warn('feel', e)), 0);

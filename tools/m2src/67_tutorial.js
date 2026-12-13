@@ -313,10 +313,12 @@ const TUT = (() => {
       cam.position.lerp(normalPos,k);
       cam.quaternion.slerp(normalRot,k);
     };
+    if(T1.rig)T1.rig.signalAt=performance.now();
     G.camFn = introCamera;
     await say(TUT4 ? [['gu', 'tu3_d1']] : [['gu', 'tu3_d1'], ['ays', 'tu3_d2'], ['gu', 'tu3_d3']]);
     for (const a of speaking) a.paused = false;
     departing = performance.now();
+    if(T1.rig)T1.rig.signalEnd=departing;
     if (!alive(R)) { if (G.camFn === introCamera) G.camFn = prevCamera; return; }
     for (const o of ST) { await step(R, o); if (!alive(R)) return; }
     // ---- final: friendly duel with Sárbinaz (everything combined; she yields) ----
