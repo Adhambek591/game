@@ -285,10 +285,22 @@ const TUT = (() => {
       if (e.rig) e.rig.lookY = e.rig.lookP = e.rig.ly = e.rig.lp = 0;
     }
     const normalPos = new THREE.Vector3(), normalRot = new THREE.Quaternion();
+    // The middle of the four-second idle scans the horizon. Use its relaxed
+    // breathing section for conversation, then resume the regular timeline.
+    const speaking = [];
+    for (const e of [T1, trainee]) {
+      const action = e.rig?.acts?.idle;
+      if (action && action === e.rig.cur && !action.paused) {
+        speaking.push(action);
+        action.time = .08;
+        action.paused = true;
+      }
+    }
     let departing = 0;
     const introCamera = cam => {
       const now = performance.now(), u = departing ? Math.min(1, (now - departing) / 800) : 0;
       if (u >= 1 || G.player !== trainee || !alive(R)) { G.camFn = prevCamera; return; }
+      if (!departing) for (const a of speaking) a.time = .12 - .11*Math.cos((now-startShot)*.0019);
       normalPos.copy(cam.position); normalRot.copy(cam.quaternion);
       const push = .35 * Math.exp(-(now - startShot) / 1800);
       cam.position.set(.78, 1.86, 5.48 + push);
@@ -299,6 +311,7 @@ const TUT = (() => {
     };
     G.camFn = introCamera;
     await say(TUT4 ? [['gu', 'tu3_d1']] : [['gu', 'tu3_d1'], ['ays', 'tu3_d2'], ['gu', 'tu3_d3']]);
+    for (const a of speaking) a.paused = false;
     departing = performance.now();
     if (!alive(R)) { if (G.camFn === introCamera) G.camFn = prevCamera; return; }
     for (const o of ST) { await step(R, o); if (!alive(R)) return; }

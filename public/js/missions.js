@@ -1,10 +1,10 @@
 // Qirq qiz — missions (prologue 2 + 7 chapters × 4 = 30), v2: posted enemy groups, convoy, direction arrow, secrets, checkpoints. Each chapter: first mission plays the chapter intro cutscene,
 // the last one is the chapter boss and ends the chapter (saveProg / epilogue). Story helpers come from story.js via initMissions(H).
-import { G, $, T, THREE, breakable, num, SET, spawn, enemies, gate, marker, setBoss, wait, until, qte, world, refreshSkills, makePlayer, SAVE, addGold, ADS, flash, burst, ringFx, hintRaw, decor, clearLevel, setMood, ensureReal, scene, renderer, gradePass, A, fire, telegraph, toggleMount, camera, markHunt } from './engine.js?v=1797182743';
-import { t } from './i18n.js?v=1797182743';
-import { Sfx, setMusic } from './audio.js?v=1797182743';
-import { applyLight, LIGHTS, place } from './env.js?v=1797182743';
-import { makeHorse } from './horse.js?v=1797182743';
+import { G, $, T, THREE, breakable, num, SET, spawn, enemies, gate, marker, setBoss, wait, until, qte, world, refreshSkills, makePlayer, SAVE, addGold, ADS, flash, burst, ringFx, hintRaw, decor, clearLevel, setMood, ensureReal, scene, renderer, gradePass, A, fire, telegraph, toggleMount, camera, markHunt } from './engine.js?v=1797182991';
+import { t } from './i18n.js?v=1797182991';
+import { Sfx, setMusic } from './audio.js?v=1797182991';
+import { applyLight, LIGHTS, place } from './env.js?v=1797182991';
+import { makeHorse } from './horse.js?v=1797182991';
 
 // ---------- mission table ----------
 // id, c = chapter, ty = type (map icon), n = name key, o = objective key, s = 3 star rules, fl = label of the 'flag' rule, boss = chapter boss (ends chapter)
@@ -1121,7 +1121,7 @@ RUN['7-3'] = async () => { const { NIGHT } = H.moods;
 // In the level: three posted groups and the captain stand in the camp from the start (fly-over shows them); the rest come out of the
 // tents / tower gate in waves while fewer than 14 are up. One body stands for 3 soldiers; the engine's 40-active cap is never reached.
 // ======================================================================
-import { yurt as w4Yurt, wall as w4Wall, banner as w4Banner, water as w4Water, crate as w4Crate, house as w4House, ground as w4Ground, shoot as w4Shoot } from './engine.js?v=1797182743';
+import { yurt as w4Yurt, wall as w4Wall, banner as w4Banner, water as w4Water, crate as w4Crate, house as w4House, ground as w4Ground, shoot as w4Shoot } from './engine.js?v=1797182991';
 const W4CAMPS = { 1: [['yurt', 60], ['tower', 80]], 2: [['yurt', 80], ['tower', 90]], 3: [['ford', 90], ['yurt', 100]], 4: [['tower', 100], ['ford', 110], ['yurt', 110]], 5: [['yurt', 110], ['tower', 120], ['ford', 120]], 6: [['tower', 130], ['yurt', 130], ['ford', 140]], 7: [['yurt', 140], ['tower', 150], ['yurt', 150]] };
 for (const c of Object.keys(W4CAMPS)) { const cc = +c, bi = MLIST.findIndex(m => m.c === cc && m.boss); if (bi < 0) continue;
   W4CAMPS[c].forEach(([k, n], i) => MLIST.splice(bi + i, 0, { id: cc + '-C' + (i + 1), c: cc, ty: 'camp', n: 'w4_n_' + k, o: 'w4o_camp', s: ['win', 'most', 'all'], camp: { k, n } })); }
@@ -1271,9 +1271,9 @@ function w4Boat(x, z) { const g = new THREE.Group(), wd = new THREE.MeshStandard
 // Gúlayım trains the forty maidens on the river field by Miywali. One mechanic per step, advance only on success, coins + praise per step.
 // Steps that need a combat feature (roll, block, parry, jump, lock-on, sniper bow) are feature-detected at run time (TU_FEAT) and skipped if missing.
 // Owns: MLIST entry '0-0' (unshifted here), RUN['0-0'], window.__TUT (test/debug hook). Stars: win | flag (final duel without a hit) | flag2 (all optional challenges).
-import { yurt as tuYurt, banner as tuBanner, ground as tuGround, wall as tuWall, water as tuWater, sparks as tuSparks, camOverride as tuCam } from './engine.js?v=1797182743';
-import * as tuSCN from './scenery.js?v=1797182743';
-import { runArchery as tuRunArch, LEVELS as tuArchLv } from './archery.js?v=1797182743';
+import { yurt as tuYurt, banner as tuBanner, ground as tuGround, wall as tuWall, water as tuWater, sparks as tuSparks, camOverride as tuCam } from './engine.js?v=1797182991';
+import * as tuSCN from './scenery.js?v=1797182991';
+import { runArchery as tuRunArch, LEVELS as tuArchLv } from './archery.js?v=1797182991';
 MLIST.unshift({ id: '0-0', c: 0, ty: 'train', n: 'tu_n', o: 'tu3_o', s: ['win', 'flag', 'flag2'], fl: 'tu_s1', fl2: 'tu_s2' });
 TYICON.train = '🎯';
 const TUT = (() => {
@@ -1554,10 +1554,22 @@ const TUT = (() => {
       if (e.rig) e.rig.lookY = e.rig.lookP = e.rig.ly = e.rig.lp = 0;
     }
     const normalPos = new THREE.Vector3(), normalRot = new THREE.Quaternion();
+    // The middle of the four-second idle scans the horizon. Use its relaxed
+    // breathing section for conversation, then resume the regular timeline.
+    const speaking = [];
+    for (const e of [T1, trainee]) {
+      const action = e.rig?.acts?.idle;
+      if (action && action === e.rig.cur && !action.paused) {
+        speaking.push(action);
+        action.time = .08;
+        action.paused = true;
+      }
+    }
     let departing = 0;
     const introCamera = cam => {
       const now = performance.now(), u = departing ? Math.min(1, (now - departing) / 800) : 0;
       if (u >= 1 || G.player !== trainee || !alive(R)) { G.camFn = prevCamera; return; }
+      if (!departing) for (const a of speaking) a.time = .12 - .11*Math.cos((now-startShot)*.0019);
       normalPos.copy(cam.position); normalRot.copy(cam.quaternion);
       const push = .35 * Math.exp(-(now - startShot) / 1800);
       cam.position.set(.78, 1.86, 5.48 + push);
@@ -1568,6 +1580,7 @@ const TUT = (() => {
     };
     G.camFn = introCamera;
     await say(TUT4 ? [['gu', 'tu3_d1']] : [['gu', 'tu3_d1'], ['ays', 'tu3_d2'], ['gu', 'tu3_d3']]);
+    for (const a of speaking) a.paused = false;
     departing = performance.now();
     if (!alive(R)) { if (G.camFn === introCamera) G.camFn = prevCamera; return; }
     for (const o of ST) { await step(R, o); if (!alive(R)) return; }
@@ -1645,9 +1658,9 @@ RUN['0-0'] = () => TUT.run();
 // boss fights strictly one-on-one, 3-3 bridge reworked (freed captives run across the bridge, the objective is done when they are freed),
 // enemy budget per mission (sp()/rein() stop at F3_CAP).
 // ======================================================================
-import * as F3X from './fx.js?v=1797182743';
-import { ground as f3Ground, wall as f3Wall } from './engine.js?v=1797182743';
-import * as f3SC from './scenery.js?v=1797182743';
+import * as F3X from './fx.js?v=1797182991';
+import { ground as f3Ground, wall as f3Wall } from './engine.js?v=1797182991';
+import * as f3SC from './scenery.js?v=1797182991';
 const f3cl = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- big side alert: where the attack comes from ----------
 let f3SideEl = null, f3SideT = 0;
@@ -1820,7 +1833,7 @@ export const flyStart = on => { G.flying = !!on; };
 // ---------- ARCHERY "SNIPER" MISSIONS (archery agent; the mode itself lives in js/archery.js) ----------
 // 3-S Dáryanıń arǵı betindegi lager (after 3-2), 5-S Darbent diywalı (after 5-1, Sárbinaz), 6-S Qashal dárwazası aldında (after 6-1, before the gate siege).
 // Stars: win · no alarm (flag) · mission bonus (flag2: 3-S the camp captain too, 5-S no maiden lost, 6-S the western wall too and no beacon).
-import { runArchery } from './archery.js?v=1797182743';
+import { runArchery } from './archery.js?v=1797182991';
 for (const [id, after, o] of [['3-S', '3-2', { n: 'ar_n_3', o: 'ar_o_3', fl: 'ar_s_noal', fl2: 'ar_s_cap' }], ['5-S', '5-1', { n: 'ar_n_5', o: 'ar_o_5', fl: 'ar_s_noal', fl2: 's_allq' }], ['6-S', '6-1', { n: 'ar_n_6', o: 'ar_o_6', fl: 'ar_s_noal', fl2: 'ar_s_west' }]])
   if (midx(id) < 0 && midx(after) >= 0) { MLIST.splice(midx(after) + 1, 0, { id, c: +id[0], ty: 'archer', s: ['win', 'flag', 'flag2'], ...o }); RUN[id] = () => archMission(id); }
 async function archMission(id) { const run = G.mis.run; mstart(); let r = null; try { r = await runArchery(id, H); } catch (e) { console.error('[archery]', e); }
