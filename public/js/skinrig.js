@@ -1,7 +1,7 @@
 // Realistic skinned character (Meshy rig) driven by mocap clips retargeted from a shared library
 import * as THREE from 'three';
-import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797190923';
-import { PROPS } from './glbrig.js?v=1797190923';
+import { clone as skClone } from '../assets/vendor/jsm/utils/SkeletonUtils.js?v=1797191624';
+import { PROPS } from './glbrig.js?v=1797191624';
 export const ANIM = { data: null };
 const PI = Math.PI;
 // game action name -> [clip, loop, default duration (s) or null = natural]
@@ -66,7 +66,7 @@ function crimson(m){
     diffuseColor.rgb=mix(baseCloth,vec3(baseCloth.b*1.19,baseCloth.g*.48,baseCloth.r*.86),blueCloth);`);
   };
 }
-import {retarget} from './showcase.js?v=1797190923';
+import {retarget} from './showcase.js?v=1797191624';
 export class SkinRig {
   constructor(src, o = {}) {
     const scene = skClone(src); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.add(scene); this.scene = scene;
@@ -80,7 +80,7 @@ export class SkinRig {
       if(m.name==='Material_0'){m.metalness=.34;m.roughness=.74;if(detailed)crimson(m);}
       if(m.name==='skin_head'){
         m.roughness=.82;m.envMapIntensity=.56;
-        m.emissive.setRGB(.019,.009,.006);m.userData.em0.copy(m.emissive);
+        m.emissive.setRGB(.014,.006,.004);m.userData.em0.copy(m.emissive);
         if(!portraitAtlas){
           portraitAtlas=new THREE.TextureLoader().load('./assets/cast/1.webp');
           portraitAtlas.colorSpace=THREE.SRGBColorSpace;
@@ -89,21 +89,21 @@ export class SkinRig {
         m.color.setRGB(1.05,.98,.96);
         m.onBeforeCompile=shader=>{
           shader.uniforms.faceAtlas={value:portraitAtlas};
-          shader.vertexShader='varying vec3 restHead;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestHead=position;');
+          shader.vertexShader='varying vec3 restHead;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrestHead=vec3(position.x/.855,1.522+(position.y-1.506)/.895,position.z/.87);');
           shader.fragmentShader='uniform sampler2D faceAtlas; varying vec3 restHead;\n'+shader.fragmentShader;
           shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
           vec2 face=vec2(abs(vMapUv.x-.5),vMapUv.y);
           float brow=(1.-smoothstep(.005,.025,abs(face.y-(.32-.13*face.x)))) * smoothstep(.025,.06,face.x)*(1.-smoothstep(.15,.19,face.x));
-          diffuseColor.rgb*=1.-.08*brow;
+          diffuseColor.rgb*=1.-.25*brow;
           float lip=length((face-vec2(0.,.585))/vec2(.089,.039));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.22,.59,.66),1.-smoothstep(.57,1.,lip));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.17,.52,.61),1.-smoothstep(.57,1.,lip));
           vec2 atlasUV=vec2(.50+restHead.x*.884,.121-(restHead.y-1.646)*.674);
           float mask=(1.-smoothstep(.047,.062,abs(restHead.x)))*smoothstep(.064,.095,restHead.z)*smoothstep(1.548,1.571,restHead.y)*(1.-smoothstep(1.665,1.679,restHead.y));
           vec3 ink=texture2D(faceAtlas,atlasUV).rgb;
           float eyeZone=length((vec2(abs(restHead.x),restHead.y)-vec2(.031,1.646))/vec2(.021,.010));
           float detail=smoothstep(.52,1.,eyeZone);
-          diffuseColor.rgb=mix(diffuseColor.rgb,ink,mask*.38*detail);
-          diffuseColor.rgb=pow(diffuseColor.rgb,vec3(.88))*vec3(1.04,.97,.96);`);
+          diffuseColor.rgb=mix(diffuseColor.rgb,ink,mask*.74*detail);
+          diffuseColor.rgb=pow(diffuseColor.rgb,vec3(.93))*vec3(1.04,.97,.96);`);
         };
       }
       if(m.name==='eyes'){m.roughness=.32;m.envMapIntensity=.48;m.color.setRGB(.73,.65,.59);m.map=m.map.clone();m.map.center.set(.5,.5);m.map.repeat.set(.84,.84);this.gazeMap=m.map;m.map.offset.y=-.011;m.map.needsUpdate=true;
@@ -115,22 +115,83 @@ export class SkinRig {
     if (o.amulet && !detailed) for(const m of this.mats) if(m.map)crimson(m);
     if(detailed && this.B.Head) {
       scene.updateMatrixWorld(true);
-      const gold = new THREE.MeshStandardMaterial({color:0xf5eae1,metalness:.59,roughness:.28});
+      const gold = new THREE.MeshStandardMaterial({color:0xaaa49d,metalness:.88,roughness:.36});
       const gem = new THREE.MeshStandardMaterial({color:0xc95334,metalness:.24,roughness:.27});
       const beads=new THREE.Group();
-      const stone=new THREE.OctahedronGeometry(1,1);
-      const stones=new Map([[gold,[]],[gem,[]]]);
-      const add=(x,y,z,r,h,m)=>{
-        const bead=new THREE.Object3D();
-        bead.position.set(x,y,z);bead.scale.set(r,h,r);bead.updateMatrix();stones.get(m).push(bead.matrix);
-      };
-      for(let i=-5;i<=5;i++) {
-        const x=i*.011, y=1.68+Math.abs(i)*.0016,z=.121-6.5*x*x;
-        add(x,y,z,.0036,.0036,gold);
-        add(x,y-.007,z,.0037,i===0?.009:.006,i%2?gem:gold);
+      // A draped veil in head bind space, open over the face with a rolled hem.
+      const verts=[],uvs=[],colours=[],faces=[],N=80,R=36;
+      for(let j=0;j<=R;j++)for(let i=0;i<=N;i++){
+        const u=j/R,a=2*Math.PI*(i/N-.5),c=Math.cos(a),s=Math.sin(a);
+        const fall=THREE.MathUtils.smoothstep(.72-c,0,.76);
+        const hem=1.686-.025*s*s-.093*fall-.038*Math.max(0,-c);
+        const radius=Math.sin(Math.min(1,u*1.32)*Math.PI/2);
+        const pleat=.0048*Math.sin(13*a+u*2)+.002*Math.sin(21*a-u*4);
+        const roll=.004*Math.cos(31*u+2*c)*u*u;
+        const y=1.773-(1.773-hem)*Math.pow(u,1.83);
+        const r=.099+roll+fall*(.013*u*u+pleat*u);
+        const x=r*s*radius,z=.004+(.123+roll+.018*u*u*fall+pleat*fall*u)*c*radius;
+        verts.push(x*.855,1.506+(y-1.522)*.895,z*.87);
+        uvs.push(i/N,u);
+        const trim=j===R-1||j===R-8;
+        const tone=new THREE.Color(trim?0x92532b:0x5e1c23);
+        tone.multiplyScalar(.93+.15*Math.cos(30*u+c*2)+.06*Math.sin(a*19));
+        colours.push(tone.r,tone.g,tone.b);
+        if(i&&j){const k=j*(N+1)+i;faces.push(k-N-2,k-1,k,k-N-2,k,k-N-1);}
       }
-      for(const sign of [-1,1])for(let i=0;i<8;i++)
-        add(sign*.075,1.65-i*.011,.078,.004,i===7?.010:.006,i%3?gold:gem);
+      const veil=new THREE.BufferGeometry();
+      veil.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+      veil.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));
+      veil.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+      veil.setIndex(faces);veil.computeVertexNormals();
+      const silk=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
+      silk.onBeforeCompile=shader=>{
+        shader.vertexShader='varying vec2 weave;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nweave=uv;');
+        shader.fragmentShader='varying vec2 weave;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          vec2 w=weave*vec2(36.,6.);
+          float line=abs(dot(abs(fract(w)-.5),vec2(1.))-.35);
+          float band=smoothstep(.37,.49,weave.y)*(1.-smoothstep(.70,.74,weave.y));
+          float sigil=(1.-smoothstep(.02,.095,line))*band;
+          float embroidery=.5+.5*cos(weave.x*452.39);
+          float aa=1.-smoothstep(.32,.8,fwidth(w.x));
+          float threads=fract(sin(dot(floor(weave*vec2(850.,310.)),vec2(13.7,78.2)))*4319.);
+          diffuseColor.rgb*=.84+.22*threads;
+          diffuseColor.rgb+=aa*(.28*sigil+.48*embroidery*smoothstep(.967,.98,weave.y))*vec3(.28,.11,.044);`);
+      };
+      beads.add(new THREE.Mesh(veil,silk));
+      const stone=new THREE.SphereGeometry(1,12,8);
+      const stones=new Map([[gold,[]],[gem,[]]]);
+      const add=(x,y,z,r,h,m,depth=r,angle=0)=>{
+        const bead=new THREE.Object3D();
+        bead.position.set(x*.855,1.506+(y-1.522)*.895,z*.87);
+        bead.rotation.y=angle;bead.scale.set(r*.855,h*.895,depth*.87);bead.updateMatrix();stones.get(m).push(bead.matrix);
+      };
+      for(let i=-9;i<=9;i++){
+        const a=i*.096,s=Math.sin(a),c=Math.cos(a),x=.101*s,z=.005+.127*c;
+        add(x,1.694-.024*s*s,z,.0036,.0036,i%3?gold:gem,.0036,a);
+        if(i%2===0)add(x,1.681-.025*s*s,z,.0048,.007,gold,.0017,a);
+      }
+      for(let i=-2;i<=2;i++){
+        const a=i*.34;
+        add(.10*Math.sin(a),1.716-.006*i*i,.006+.121*Math.cos(a),i===0?.016:.010,i===0?.016:.010,gold,.004,a);
+      }
+      for(let i=-2;i<=2;i++){
+        const a=i*.34;
+        for(let j=0;j<12;j++){
+          const b=j*Math.PI/6,rad=i===0?.012:.007;
+          add(.104*Math.sin(a)+rad*Math.cos(b)*Math.cos(a),1.716-.006*i*i+rad*Math.sin(b),.006+.125*Math.cos(a)-rad*Math.cos(b)*Math.sin(a),.00135,.00135,gold);
+        }
+      }
+      for(let j=-7;j<=7;j++){
+        const x=j*.003;
+        add(x,1.665+.009*Math.pow(j/7,2),.122-6*x*x,.0017,.0017,gold);
+        if(j%3===0)add(x,1.661+.009*Math.pow(j/7,2),.122-6*x*x,.0025,.0035,gold);
+      }
+      add(0,1.694,.135,.009,.006,gem);
+      for(const sign of [-1,1]){
+        add(sign*.074,1.648,.092,.010,.020,gold,.004,sign*.72);
+        for(let i=0;i<17;i++)
+          add(sign*(.077+.002*Math.sin(i*.4)),1.625-i*.0064,.082,.0035,i===16?.01:.004,i===4||i===5||i===9||i===10?gem:gold);
+      }
       for(const [mat,parts] of stones){
         const mesh=new THREE.InstancedMesh(stone,mat,parts.length);
         parts.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
@@ -138,7 +199,7 @@ export class SkinRig {
       }
       this.B.Head.attach(beads);
       this.beadGroup=beads;
-      this.jewels={stone,gold,gem};
+      this.jewels={stone,gold,gem,veil,silk};
     }
     this.mixer = new THREE.AnimationMixer(scene); this.acts = {}; this.cur = null;
     // procedural creatures: their bones are not the humanoid set, so the mocap library must not bind to them
@@ -344,8 +405,8 @@ export class SkinRig {
       }
     }
     if (this.mounted) { if (this.sad) { const h = this.hipY0 * .93, c = Math.cos(this.sad.pitch), sn = Math.sin(this.sad.pitch); this.body.rotation.x = this.sad.pitch; this.body.position.set(0, this.sad.y - h * c, this.sad.z - h * sn); } else this.body.position.y = this.mountY + this.bob; this.legPose(); } for (const r of this.ribbons) r.update(dt, this.root); }
-  dispose() { for (const r of this.ribbons) r.dispose(); if(this.beadGroup)for(const m of this.beadGroup.children)m.dispose(); if(this.jewels)for(const m of Object.values(this.jewels))m.dispose(); for(const m of this.mats)if(m.name==='eyes')m.map?.dispose(); }
+  dispose() { for (const r of this.ribbons) r.dispose(); if(this.beadGroup)for(const m of this.beadGroup.children)m.dispose?.(); if(this.jewels)for(const m of Object.values(this.jewels))m.dispose(); for(const m of this.mats)if(m.name==='eyes')m.map?.dispose(); }
 }
 
 // feel systems (hit-stop, recoil, look-at, blade trails, FOV punch) live in feel.js; loaded lazily so engine.js / index.html stay untouched
-setTimeout(() => import('./feel.js?v=1797190923').catch(e => console.warn('feel', e)), 0);
+setTimeout(() => import('./feel.js?v=1797191624').catch(e => console.warn('feel', e)), 0);
