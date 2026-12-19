@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141918"><title>Nukus · City Tour</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffb054'/%3E%3Cpath d='M7 25V7l18 18V7' stroke='%23111517' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="intro">
+<header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><path fill="currentColor" d="M0 28 14 4h8L8 28H0zm11 8L25 12l4 7-10 17zm12 0 8-14 8 14z"/></svg>NUKUS<span> CITY TOUR</span></div>
+<select aria-label="Language" id="lang"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></header>
+<section><div class="meta"><b></b><span data-t="region">QORAQALPOG‘ISTON</span></div>
+<h1>Nukus<span>.</span></h1><div class="sub" data-t="subtitle">Berdaq teatri va markaziy ko‘chalar</div>
+<div id="choices">
+<div id="modes"><button id="drive" class="active" data-icon="car" data-t="drive">Mashinada</button><button id="walk" data-icon="walk" data-t="walk">Piyoda</button></div>
+<div id="selectCar"><button id="prev" aria-label="Previous">‹</button><strong id="carName">Gale GT</strong><button id="next" aria-label="Next">›</button><i></i><div id="swatches"></div></div>
+</div>
+<button id="go" disabled><span id="goText">Yuklanmoqda</span><span id="progress">0%</span></button>
+<div id="free" data-t="free">Sinov versiyasi · Kirish bepul</div>
+</section>
+<div id="credit"><a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap</a>　·　<a href="credits.txt" target="_blank">Credits</a></div>
+</div>
+<main hidden>
+<div id="toolbar"><button id="home" data-icon="back" aria-label="Menu"></button><button id="mapButton" data-icon="pin"><span id="street"></span></button><span class="space"></span><button id="audio" data-icon="mute" aria-label="Sound"></button><button id="camera" data-icon="camera" aria-label="Camera"></button><button id="reset" data-icon="reset" aria-label="Reset"></button></div>
+<div id="room"></div><div id="mini"><canvas id="radar" width="300" height="300"></canvas></div>
+<div id="tip"></div><div id="speed"><b>0</b> km/h</div>
+<div id="joy"><div></div></div>
+<div id="actions"><button id="change" data-icon="door" aria-label="Enter or exit"></button><button id="brake" aria-label="Brake / reverse"><i></i></button><button id="gas" aria-label="Accelerate"><i></i></button></div>
+<div id="keys"></div>
+</main>
+<dialog id="atlas"><div><strong data-t="map">Markaz xaritasi</strong><button id="close">×</button></div><canvas id="full" width="800" height="800"></canvas><button id="theatre" data-t="return">Teatrga qaytish</button></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>

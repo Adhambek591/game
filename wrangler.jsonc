@@ -2,8 +2,15 @@
   // Qırq qız — static browser game served at https://test.zagara.app
   "name": "qirq-qiz",
   "compatibility_date": "2026-11-01",
+  "main": "./nukus-live.js",
+  "durable_objects": {
+    "bindings": [{ "name": "NUKUS_PLAZA", "class_name": "NukusPlaza" }]
+  },
+  "migrations": [{ "tag": "nukus-plaza-v1", "new_sqlite_classes": ["NukusPlaza"] }],
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/nukus/live"],
     "not_found_handling": "single-page-application"
   },
   "routes": [

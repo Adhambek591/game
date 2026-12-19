@@ -1,0 +1,13 @@
+Nukus City Tour | Berdaq Theatre preview
+Map data © OpenStreetMap contributors. Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Extract of street lines and building footprints in map.json under ODbL 1.0. Local coordinates in metres relative to the theatre entrance, rotated to align with its facade.
+NukusCity theatre, public square, landscape and streets converted to compact browser meshes. Original Gale GT and Argent designs, simplified for mobile.
+Cesium Man © 2017 Cesium, CC BY 4.0. Scaled and recoloured in the viewer. No endorsement.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan
+https://creativecommons.org/licenses/by/4.0/
+Poly Haven (CC0) industrial_sunset_02, asphalt_02, beige_wall_001, square_concrete_pavers, sparse_grass and dry_ground_01. Environment converted to WebP.
+https://polyhaven.com/
+Three.js MIT license in three-license.txt. Manrope and Oswald fonts under SIL OFL, see manrope-license.txt and oswald-license.txt.
+Test access is free. No payment information is requested. Multiplayer shares your temporary number, selected model, colour and in-game position with visitors in the same session.
