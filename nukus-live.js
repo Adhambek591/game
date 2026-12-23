@@ -1,24 +1,25 @@
-// Only /nukus/live is opted into the Worker. Static traffic stays on ASSETS.
+import {clean} from './nukus-mobile-filter.js';
 import { DurableObject } from 'cloudflare:workers';
 export default {
  async fetch(req,env){
   const u=new URL(req.url);
-  if(u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
+  const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426});
-  return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('berdaq-v1')).fetch(req);
+  return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName(mobile?'nukus-mobile-v1':'berdaq-v1')).fetch(req);
  }
 };
 export class NukusPlaza extends DurableObject {
- fetch(){
+ fetch(req){
+  const mobile=new URL(req.url).pathname==='/nukus/mobile/ws';
   const sockets=this.ctx.getWebSockets();
   const pair=new WebSocketPair(),[client,socket]=Object.values(pair);
-  if(sockets.length>=12){socket.accept();socket.close(4001,'Full')}
+  if(sockets.length>=12){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
   else{
    let id=1;const peers=sockets.map(s=>s.deserializeAttachment());
    while(peers.some(p=>p.id===id))id++;
    this.ctx.acceptWebSocket(socket);
-   socket.serializeAttachment({id,t:0,v:null});
+   socket.serializeAttachment({id,t:0,v:null,mobile});if(!mobile)
    socket.send(JSON.stringify(['join',id,peers.filter(p=>p.v).map(p=>[p.id,...p.v])]));
   }
   return new Response(null,{status:101,webSocket:client})
@@ -29,6 +30,7 @@ export class NukusPlaza extends DurableObject {
  }
  webSocketMessage(s,raw){
   const a=s.deserializeAttachment(),now=Date.now();
+  if(a?.mobile)return mobilePacket(this,s,a,raw);
   if(!a||typeof raw!=='string'||raw.length>150)return s.close(1008,'Invalid');
   if(now-a.t<75)return;
   let v;try{v=JSON.parse(raw)}catch{return s.close(1008,'Format')}
@@ -38,8 +40,46 @@ export class NukusPlaza extends DurableObject {
   s.serializeAttachment({id:a.id,t:now,v});this.send(s,[a.id,...v])
  }
  webSocketClose(s,code){
-  const a=s.deserializeAttachment();if(a)this.send(s,['left',a.id]);
+  const a=s.deserializeAttachment();if(a)this.send(s,a.mobile?{t:'out',id:a.id}:['left',a.id]);
   try{s.close(1000,'Bye')}catch{}
  }
  webSocketError(s){this.webSocketClose(s)}
+}
+const list=new Set(['gale','sting','argent','barkhan','steppe','kestra','vanta','rampart','veyra','onyx','rift','dune','sirocco','halo','vector','torq','lynx','strata']);
+const number=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+const cleanText=(s,n)=>clean(String(s||'').normalize('NFKC').replace(/[\p{C}<>]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n));
+function mobilePacket(room,s,a,raw){
+ if(typeof raw!=='string'||raw.length>720)return s.close(1008,'Invalid');
+ const now=Date.now(),send=m=>s.send(JSON.stringify(m));let m;
+ try{m=JSON.parse(raw)}catch{return s.close(1008,'Invalid')}
+ if(!m||typeof m.t!=='string')return;
+ if(now-(a.bin||0)>1000){a.bin=now;a.count=0}
+ if(++a.count>32)return s.close(1008,'Rate');
+ const save=()=>s.serializeAttachment(a);
+ if(m.t==='hi'&&!a.public){
+  const others=room.ctx.getWebSockets().map(k=>k.deserializeAttachment()?.public).filter(Boolean);
+  let n=cleanText(m.n,16)||'Oyınshı '+a.id;
+  if(others.some(p=>p.n===n))n+=' #'+a.id;
+  a.public={id:a.id,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
+  send({t:'me',id:a.id,n,cfg:{qish:false,vaqt:'oyinchi',bannerlar:[]},s:now});
+  for(const p of others)send({t:'in',p});
+  room.send(s,{t:'in',p:a.public});
+ }else if(m.t==='ping'&&Number.isFinite(m.c)){send({t:'pong',c:m.c,s:now})}
+ else if(!a.public)return;
+ else if(m.t==='p'&&now-a.t>=80&&number(m.x,-7750,8250)&&number(m.z,-7000,12250)&&number(m.v,-120,120)&&number(m.h,-1e6,1e6)&&number(m.y,-100,400)&&[0,1,2].includes(m.m)){
+  a.t=now;room.send(s,{t:'w',p:[[a.id,+m.x.toFixed(2),+m.z.toFixed(2),+(m.h%6.283185).toFixed(3),+m.v.toFixed(1),m.m,+m.y.toFixed(2)]]});
+ }else if(m.t==='say'&&typeof m.m==='string'&&now-(a.last||0)>2200&&now>(a.mute||0)){
+   a.last=now;const msg=cleanText(m.m,140);if(msg)room.send(null,{t:'say',id:a.id,n:a.public.n,m:msg,s:now})
+ }else if(m.t==='rep'&&Number.isSafeInteger(m.id)&&m.id!==a.id){
+  for(const sock of room.ctx.getWebSockets()){
+    const other=sock.deserializeAttachment();
+    if(other?.id!==m.id)continue;
+    other.reports=[...new Set([...(other.reports||[]),a.id])];
+    if(other.reports.length>=3){other.mute=now+600000;other.reports=[]}
+    sock.serializeAttachment(other);send({t:'note',m:'Shaǵım qabıl etildi.'});break;
+  }
+ }else if(m.t==='car'&&list.has(m.car)&&number(m.col,0,16777215)){
+   a.public.car=m.car;a.public.col=m.col|0;room.send(s,{t:'car',...a.public})
+ }
+ save();
 }

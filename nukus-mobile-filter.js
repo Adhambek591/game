@@ -1,0 +1,9 @@
+// So'kinish filtri: o'zbek, rus, qoraqalpoq, ingliz. Oddiy filtr, mukammal emas; ro'yxatni to'ldirish mumkin.
+const MAP = { а: 'a', в: 'v', е: 'e', ё: 'e', з: 'z', и: 'i', й: 'y', к: 'k', м: 'm', н: 'n', о: 'o', р: 'r', с: 's', т: 't', у: 'u', х: 'x', б: 'b', г: 'g', д: 'd', ж: 'j', л: 'l', п: 'p', ф: 'f', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', қ: 'q', ў: 'o', ғ: 'g', ҳ: 'h', ә: 'a', ө: 'o', ү: 'u', ң: 'n', 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', '@': 'a', $: 's' };
+const norm = s => [...s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’ʻ`]/g, '')].map(c => MAP[c] ?? c).join('').replace(/(.)\1{2,}/g, '$1');
+// so'z boshidan (^) yoki ichida
+const START = ['suka', 'suki', 'blya', 'blia', 'bla[dt]', 'xuy', 'xui', 'xue[tvs]', 'huy[nl]', 'nax[uy]', 'poxuy', 'pizd', 'eba[nlt]', 'eban', 'yoban', 'yeb[au]', 'mudak', 'gandon', 'gondon', 'pidor', 'pidar', 'pider', 'dalbae', 'dolbae', 'dolboe', 'zaeb', 'uebok', 'shlyux', 'shalava', 'jalab', 'jalap', 'qanjiq', 'qotaq', 'qotoq', 'kotak(?!l)', 'kotok', 'sikt', 'sikay', 'sikam', 'sikim', 'skaman', 'amingg?a', 'onangni', 'onayni', 'enangni', 'eneydi', 'haromi', 'dalbayob', 'fuck', 'shit', 'bitch', 'cunt', 'dick', 'nigg', 'faggot', 'asshole', 'whore'];
+const RX = new RegExp('^(?:' + START.join('|') + ')'), IN = /(fuck|pizd|xuy|qotaq|jalab|pidor|suka$)/, OK = /^(sukasi|sukal|ebonit|dickens)/;
+const hit = w => { const n = norm(w).replace(/[^a-z]/g, ''); return n.length > 2 && !OK.test(n) && (RX.test(n) || IN.test(n)); };
+export const bad = s => s.split(/\s+/).some(hit) || (() => { const j = norm(s).replace(/[^a-z]/g, ''); return s.split(/\s+/).every(w => w.length < 3) && IN.test(j); })();
+export const clean = s => { const o = s.split(' ').map(w => hit(w) ? '*'.repeat(Math.min(6, w.length)) : w).join(' '); return bad(o) ? '***' : o; };

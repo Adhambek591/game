@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/nukus/live"],
+    "run_worker_first": ["/nukus/live","/nukus/mobile/ws"],
     "not_found_handling": "single-page-application"
   },
   "routes": [
