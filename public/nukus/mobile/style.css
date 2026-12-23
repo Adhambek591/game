@@ -109,7 +109,7 @@ button{touch-action:manipulation}
 #guide{position:absolute;top:calc(var(--t) + 85px);left:50%;transform:translateX(-50%);background:#071724e8;border:1px solid #ffffff25;border-radius:12px;padding:6px 14px 6px 9px;display:flex;gap:9px;align-items:center;white-space:nowrap}
 #guide svg{width:30px;height:30px;stroke:#ffbe48;fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 #guide[data-side=left] svg{transform:scaleX(-1)}
-#guide[data-side=straight] path,#guide[data-side=finish] path{d:path("M16 29V4M6 14L16 4L26 14")}
+
 #guide[data-side=back] svg{transform:rotate(90deg);stroke:#ff8467}
 #guide section{display:grid;line-height:1.12}
 #meters{font-size:18px;font-variant-numeric:tabular-nums}
