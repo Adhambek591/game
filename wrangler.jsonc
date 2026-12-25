@@ -1,5 +1,5 @@
 {
-  // Qırq qız — static browser game served at https://test.zagara.app
+  // Nukus Rush and Qırq qız served at https://test.zagara.app
   "name": "qirq-qiz",
   "compatibility_date": "2026-11-01",
   "main": "./nukus-live.js",
@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/nukus/live","/nukus/mobile/ws","/nukus/mobile/api/*"],
+    "run_worker_first": ["/","/qirq-qiz","/qirq-qiz/","/nukus/live","/nukus/mobile/ws","/nukus/mobile/api/*"],
     "not_found_handling": "single-page-application"
   },
   "routes": [

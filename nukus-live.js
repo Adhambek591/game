@@ -5,6 +5,18 @@ import { DurableObject } from 'cloudflare:workers';
 export default {
  async fetch(req,env){
   const u=new URL(req.url);
+  if(req.method==='GET'||req.method==='HEAD'){
+   if(u.pathname==='/'){
+    u.pathname='/nukus/mobile/';
+    return new Response(null,{status:302,headers:{Location:u.href,'Cache-Control':'no-store'}});
+   }
+   if(u.pathname==='/qirq-qiz/') {
+    u.pathname='/qirq-qiz';return Response.redirect(u,302);
+   }
+   if(u.pathname==='/qirq-qiz'){
+    u.pathname='/';return env.ASSETS.fetch(new Request(u,req));
+   }
+  }
   if(['/nukus/mobile/api/profile','/nukus/mobile/api/instagram'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
   const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});

@@ -5,7 +5,7 @@
   "description": "Gúlayım hám qırq qızdıń dástanı — qaraqalpaq xalıq dástanı tiykarındaǵı háreket oyını",
   "lang": "kaa",
   "dir": "ltr",
-  "start_url": "./",
+  "start_url": "./qirq-qiz",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
