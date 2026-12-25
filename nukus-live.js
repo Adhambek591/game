@@ -1,21 +1,28 @@
+import {profile} from './accounts9.mjs';
 import {duel,chat,same} from './duels.mjs';
 import {clean} from './nukus-mobile-filter.js';
 import { DurableObject } from 'cloudflare:workers';
 export default {
  async fetch(req,env){
   const u=new URL(req.url);
+  if(['/nukus/mobile/api/profile','/nukus/mobile/api/instagram'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
   const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426});
-  return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName(mobile?'nukus-mobile-v1':'berdaq-v1')).fetch(req);
+  const code=u.searchParams.get('room')||'',page=u.searchParams.get('page')||'0';
+  if(!/^(random|[A-F0-9]{12})?$/.test(code)||!/^\d{1,6}$/.test(page))return new Response(null,{status:400});
+  const name=!mobile?'berdaq-v1':code&&code!=='random'?'private9-'+code:code==='random'?'random9-'+page:page==='0'?'nukus-mobile-v1':'town9-'+page;
+  return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName(name)).fetch(req);
  }
 };
 export class NukusPlaza extends DurableObject {
  fetch(req){
+  const url=new URL(req.url),group=url.searchParams.get('room');
+  if(url.pathname.startsWith('/nukus/mobile/api/'))return profile(req,this.ctx.storage,this.env,clean);
   const mobile=new URL(req.url).pathname==='/nukus/mobile/ws';
   const sockets=this.ctx.getWebSockets();
   const pair=new WebSocketPair(),[client,socket]=Object.values(pair);
-  if(sockets.length>=(mobile?24:12)){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
+  if(sockets.length>=(mobile?(group?8:24):12)||mobile&&group==='random'&&sockets.some(s=>s.deserializeAttachment()?.game)){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
   else{
    let id=1;const peers=sockets.map(s=>s.deserializeAttachment());
    while(peers.some(p=>p.id===id))id++;
@@ -47,7 +54,7 @@ export class NukusPlaza extends DurableObject {
  }
  webSocketError(s){this.webSocketClose(s)}
 }
-const list=new Set(['gale','sting','argent','barkhan','steppe','kestra','vanta','rampart','veyra','onyx','rift','dune','sirocco','halo','vector','torq','lynx','strata']);
+const list=new Set(['sayan','tumar','shabada','karvan','labo','gale','sting','argent','barkhan','steppe','kestra','vanta','rampart','veyra','onyx','rift','dune','sirocco','halo','vector','torq','lynx','strata']);
 const number=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const cleanText=(s,n)=>clean(String(s||'').normalize('NFKC').replace(/[\p{C}<>]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n));
 function mobilePacket(room,s,a,raw){
@@ -71,7 +78,7 @@ function mobilePacket(room,s,a,raw){
  else if(m.t==='duel'||a.game?.until<=now){
   match(room,s,a,m);if(m.t==='duel'){save();return}
  }
- if(m.t==='p'&&now-a.t>=80&&number(m.x,-7750,8250)&&number(m.z,-7000,12250)&&number(m.v,-120,120)&&number(m.h,-1e6,1e6)&&number(m.y,-100,400)&&[0,1,2].includes(m.m)){
+ if(m.t==='p'&&now-a.t>=80&&number(m.x,-7750,8250)&&number(m.z,-7000,12250)&&number(m.v,-120,120)&&number(m.h,-1e6,1e6)&&number(m.y,-100,400)&&[0,1,2,3].includes(m.m)){
   a.solo=m.solo===true;a.t=now;room.send(s,{t:'w',p:[[a.id,+m.x.toFixed(2),+m.z.toFixed(2),+(m.h%6.283185).toFixed(3),+m.v.toFixed(1),m.m,+m.y.toFixed(2)]]},a);
   }else if(m.t==='say'){
    chat(a,m,clean,send,msg=>room.send(null,msg,a),now);delete a.hist;
