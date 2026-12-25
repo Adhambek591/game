@@ -1,4 +1,4 @@
-<!doctype html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0f2024"><title>Nókis Rush</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f2024'/><path d='M8 25V7h4l8 11V7h4v18h-4L12 14v11z' fill='%232fb7bd'/></svg>"><link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=kk7"></head><body>
+<!doctype html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0f2024"><title>Nókis Rush</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f2024'/><path d='M8 25V7h4l8 11V7h4v18h-4L12 14v11z' fill='%232fb7bd'/></svg>"><link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=kk8"></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
 <div id="hud" hidden>
@@ -9,7 +9,9 @@
   <div id="prompt" hidden><button id="pbtn"></button></div>
   <div id="busbox" hidden><span id="bnext"></span><button id="boff">Túsiw</button><button id="bcam">Kamera</button></div>
   <div id="count" hidden></div><div id="toast" role="status"></div>
-  <div id="chat"><ol id="log"></ol><form id="say" hidden><input id="msg" maxlength="140" autocomplete="off" placeholder="Xabar jazıń, Enter menen jiberiń"></form></div>
+  <div id="chat"><ol id="log"></ol></div>
+ <form id="say" hidden><input id="msg" enterkeyhint="send" maxlength="140" autocomplete="off" placeholder="Xabar jazıń…"><button type="submit" id="submit8" class="pri">Jiberiw</button><button type="button" id="hide8" aria-label="Jabıw">×</button><small id="status8" role="status"></small></form>
+ <section id="offer8" hidden><small id="ask8"></small><b id="invite8"></b><div><button hidden class="pri" id="launch8">Baslaw</button> <button id="yes8" class="pri">Qabıl etiw</button> <button id="no8"></button></div></section>
   <div id="fps" hidden></div>
   <div id="touch" hidden><div class="stick" aria-label="Rul"><i></i><svg class="drive-wheel" aria-hidden="true" viewBox="0 0 160 160" fill="none">
 <defs>
@@ -41,4 +43,4 @@
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk7"></script></body></html>
+<script type="module" src="app.js?v=kk8"></script></body></html>

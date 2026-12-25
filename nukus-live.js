@@ -1,3 +1,4 @@
+import {duel,chat,same} from './duels.mjs';
 import {clean} from './nukus-mobile-filter.js';
 import { DurableObject } from 'cloudflare:workers';
 export default {
@@ -14,7 +15,7 @@ export class NukusPlaza extends DurableObject {
   const mobile=new URL(req.url).pathname==='/nukus/mobile/ws';
   const sockets=this.ctx.getWebSockets();
   const pair=new WebSocketPair(),[client,socket]=Object.values(pair);
-  if(sockets.length>=12){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
+  if(sockets.length>=(mobile?24:12)){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
   else{
    let id=1;const peers=sockets.map(s=>s.deserializeAttachment());
    while(peers.some(p=>p.id===id))id++;
@@ -24,9 +25,9 @@ export class NukusPlaza extends DurableObject {
   }
   return new Response(null,{status:101,webSocket:client})
  }
- send(source,value){
+ send(source,value,scope=null){
   const msg=JSON.stringify(value);
-  for(const s of this.ctx.getWebSockets())if(s!==source&&s.readyState===1){try{s.send(msg)}catch{}}
+  for(const s of this.ctx.getWebSockets())if(s!==source&&s.readyState===1&&(!scope||same(scope,s.deserializeAttachment()))){try{s.send(msg)}catch{}}
  }
  webSocketMessage(s,raw){
   const a=s.deserializeAttachment(),now=Date.now();
@@ -40,7 +41,8 @@ export class NukusPlaza extends DurableObject {
   s.serializeAttachment({id:a.id,t:now,v});this.send(s,[a.id,...v])
  }
  webSocketClose(s,code){
-  const a=s.deserializeAttachment();if(a)this.send(s,a.mobile?{t:'out',id:a.id}:['left',a.id]);
+  const a=s.deserializeAttachment();if(a?.mobile&&a.game)match(this,s,a,{t:'duel',op:'leave',key:a.game.key});
+  if(a)this.send(s,a.mobile?{t:'out',id:a.id}:['left',a.id]);
   try{s.close(1000,'Bye')}catch{}
  }
  webSocketError(s){this.webSocketClose(s)}
@@ -60,16 +62,19 @@ function mobilePacket(room,s,a,raw){
   const others=room.ctx.getWebSockets().map(k=>k.deserializeAttachment()?.public).filter(Boolean);
   let n=cleanText(m.n,16)||'Oyınshı '+a.id;
   if(others.some(p=>p.n===n))n+=' #'+a.id;
-  a.public={id:a.id,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
+  a.v8=m.v8===true;a.public={id:a.id,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
   send({t:'me',id:a.id,n,cfg:{qish:false,vaqt:'oyinchi',bannerlar:[]},s:now});
   for(const p of others)send({t:'in',p});
   room.send(s,{t:'in',p:a.public});
  }else if(m.t==='ping'&&Number.isFinite(m.c)){send({t:'pong',c:m.c,s:now})}
  else if(!a.public)return;
- else if(m.t==='p'&&now-a.t>=80&&number(m.x,-7750,8250)&&number(m.z,-7000,12250)&&number(m.v,-120,120)&&number(m.h,-1e6,1e6)&&number(m.y,-100,400)&&[0,1,2].includes(m.m)){
-  a.t=now;room.send(s,{t:'w',p:[[a.id,+m.x.toFixed(2),+m.z.toFixed(2),+(m.h%6.283185).toFixed(3),+m.v.toFixed(1),m.m,+m.y.toFixed(2)]]});
- }else if(m.t==='say'&&typeof m.m==='string'&&now-(a.last||0)>2200&&now>(a.mute||0)){
-   a.last=now;const msg=cleanText(m.m,140);if(msg)room.send(null,{t:'say',id:a.id,n:a.public.n,m:msg,s:now})
+ else if(m.t==='duel'||a.game?.until<=now){
+  match(room,s,a,m);if(m.t==='duel'){save();return}
+ }
+ if(m.t==='p'&&now-a.t>=80&&number(m.x,-7750,8250)&&number(m.z,-7000,12250)&&number(m.v,-120,120)&&number(m.h,-1e6,1e6)&&number(m.y,-100,400)&&[0,1,2].includes(m.m)){
+  a.solo=m.solo===true;a.t=now;room.send(s,{t:'w',p:[[a.id,+m.x.toFixed(2),+m.z.toFixed(2),+(m.h%6.283185).toFixed(3),+m.v.toFixed(1),m.m,+m.y.toFixed(2)]]},a);
+  }else if(m.t==='say'){
+   chat(a,m,clean,send,msg=>room.send(null,msg,a),now);delete a.hist;
  }else if(m.t==='rep'&&Number.isSafeInteger(m.id)&&m.id!==a.id){
   for(const sock of room.ctx.getWebSockets()){
     const other=sock.deserializeAttachment();
@@ -82,4 +87,18 @@ function mobilePacket(room,s,a,raw){
    a.public.car=m.car;a.public.col=m.col|0;room.send(s,{t:'car',...a.public})
  }
  save();
+}
+
+function match(room,s,a,m){
+ const sockets=new Map([[a.id,s]]);
+ function list(){
+   const out=[];
+   for(const w of room.ctx.getWebSockets()){
+     if(w===s||w.readyState!==1)continue;
+     const p=w.deserializeAttachment();
+     if(p?.public){sockets.set(p.id,w);out.push(p)}
+   }return out
+ }
+ duel(a,m,list,(p,msg)=>{const w=sockets.get(p.id);if(w?.readyState===1)w.send(JSON.stringify(msg))},
+   p=>{const w=sockets.get(p.id);if(w?.readyState===1)w.serializeAttachment(p)})
 }

@@ -135,3 +135,14 @@ body:not(.walk) #touch .stick i,.walk .drive-wheel{display:none}
 .drive-wheel{display:block;width:100%;height:100%;pointer-events:none;opacity:.94;transform-origin:50% 50%;transition:transform 180ms cubic-bezier(.2,.65,.32,1);will-change:transform}
 .stick.held .drive-wheel{opacity:1;transition:none}
 @media(max-width:520px){body:not(.walk) #touch .stick{left:calc(8px + var(--l));bottom:calc(19px + var(--b));width:clamp(108px,31vw,140px)}}
+#say,#offer8{position:fixed;z-index:12;pointer-events:auto;background:#09171ef7;left:50%;transform:translateX(-50%);padding:10px;border-radius:16px;box-shadow:0 8px 40px #0006;border:1px solid #86ede444}
+#hud:has(#say:not([hidden])),#hud:has(#offer8:not([hidden])){z-index:18}
+#say{display:flex;flex-wrap:wrap;width:min(530px,94vw);gap:6px;bottom:12px}
+#say input{min-width:0;flex:1;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto}
+#say button{padding:9px 12px}#status8{flex-basis:100%;color:#ffcf79}#status8:empty{display:none}
+#offer8{top:calc(12px + var(--t));width:min(340px,90vw);text-align:center}
+#offer8 small,.duel8 b{color:#83ede4}#offer8 b{display:block;margin:6px 0 12px}
+.duel8{padding:14px;border-radius:15px;background:#0a3038;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.duel8 select{min-width:0;max-width:100%;flex:auto;font-size:16px}
+#tools [data-k=Enter]{display:block!important}#log{max-height:25vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#log li:not(.sys){background:#09171edd;padding:4px 8px;border-radius:8px;align-self:flex-start;max-width:100%}
+.touch #hud:has(#raceh:not([hidden])) #chat{display:block;top:30%;max-width:35vw}.touch #hud:has(#raceh:not([hidden])) #log .sys{display:none}
