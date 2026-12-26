@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Aral · Hawa urısı — Nókis Rush</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Onest;src:url(fonts/onest-latin-wght-normal.woff2)}@font-face{font-family:Onest;src:url(fonts/onest-latin-ext-wght-normal.woff2);unicode-range:U+0100-024F}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;color:#fff;background:#092439;font:600 14px Onest,Arial,sans-serif;--ac:#ffac46;--l:max(5vw,env(safe-area-inset-left));--b:max(4vh,env(safe-area-inset-bottom))}
+canvas,section{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none}
+[hidden]{display:none!important}
+button,a{cursor:pointer;color:inherit;text-decoration:none;font:inherit;border:none;outline-offset:4px}button{background:#11283aac;display:grid;place-items:center;border-radius:5px}
+button:active,.on{background:#ef7e26;color:#fff}#panel{background:linear-gradient(90deg,#031322ed,rgba(3,19,34,.59) 29%,transparent 69%),linear-gradient(0deg,#03132295,transparent 33%);display:flex;flex-direction:column;justify-content:center;align-items:start;padding:var(--b) var(--l)}
+#brand{position:absolute;top:max(5%,env(safe-area-inset-top));letter-spacing:-1px;font-weight:950;font-style:italic;font-size:21px}#brand b{color:#ff653d}#brand span{color:#d0e3ec;font:600 11px monospace;letter-spacing:2px;margin-left:16px}
+#eyebrow{display:flex;align-items:center;gap:12px;color:#ffbd68;text-transform:uppercase;letter-spacing:3px;font:700 clamp(10px,1.16vw,16px) monospace}#eyebrow:before{content:"";width:34px;height:3px;background:var(--ac)}
+h1{margin:2.2vh 0;font-size:min(10.4vw,17.4vh);letter-spacing:-.035em;line-height:.95;transform:skewX(-7deg);font-weight:910}
+#brief{font-size:clamp(13px,1.38vw,20px);text-shadow:0 1px 4px #142533;margin:1vh 0 4vh}
+#start{border-radius:3px;display:flex;align-items:center;justify-content:space-between;gap:44px;background:var(--ac);color:#091828;font-size:17px;font-weight:850;padding:0 24px;height:clamp(46px,7.8vh,68px);min-width:222px;transform:skew(-6deg)}#start:hover{background:#ffe0a0}#start:disabled{opacity:.64}
+#back{margin-top:18px;font-size:14px}
+#help{position:absolute;bottom:var(--b);display:flex;gap:1.7vw;flex-wrap:wrap;right:var(--l);left:var(--l);font-size:clamp(11px,1vw,15px);text-shadow:0 1px 3px #000}
+#help b{font-family:monospace;color:#ffbf68}
+nav{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;gap:7px}nav button{height:40px;min-width:40px;border:1px solid #ffffff42;font:bold 14px monospace}
+#stick{position:absolute;width:clamp(105px,23vmin,178px);aspect-ratio:1;bottom:var(--b);left:var(--l);border-radius:50%;background:radial-gradient(#1a374544,#0b21384d);border:1px solid #fffa;display:grid;place-items:center}
+#knob{display:grid;place-items:center;border-radius:50%;width:44%;aspect-ratio:1;background:#dffaff45;border:1px solid #fff;font-size:23px}
+#buttons{position:absolute;bottom:var(--b);right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#buttons button{border:1px solid #ffffff72;font-size:clamp(10px,1.65vmin,16px);width:clamp(53px,12vmin,92px);aspect-ratio:1.17;border-radius:38%;text-shadow:0 1px 3px #00172b}
+#buttons button i{font-style:normal;font-size:1.65em;line-height:1}#buttons .fire{background:#d04b21dd}#buttons .ready{border-color:#ffc45d;color:#ffcf80}#buttons .on{background:#ec9b31}
+#touchhelp{display:none}
+@media(pointer:coarse){#help{display:none}#touchhelp{display:block;position:absolute;bottom:var(--b);font-size:12px;text-shadow:0 1px 3px #000}}
+@media(max-aspect-ratio:4/5){#panel{background:linear-gradient(0deg,#041628f5,transparent 69%);justify-content:flex-end;padding-bottom:15vh}h1{font-size:16vw;margin:1.7vh 0}#brief{margin:1vh 0 2.5vh}#brand{text-shadow:0 2px 8px #002034}#brand span{display:none}#touchhelp{max-width:90%}}
+@media(max-height:500px){#brand{top:4%;font-size:16px}#eyebrow{margin-top:4vh}#back{margin-top:10px}#start{height:40px;min-width:184px;font-size:15px}#touchhelp{font-size:10px}#brief{margin-bottom:3vh}#buttons button{width:49px}nav button{min-width:34px;height:34px}}
+</style></head>
+<body>
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<section id="touch" hidden><div id="stick"><span id="knob">✥</span></div>
+<div id="buttons">
+<button data-act="boost"><i>»</i>Forsaj</button><button data-act="flare"><i>✳</i>Qorǵanıw</button><button data-act="rocket"><i>➤</i>Raketa</button>
+<button data-act="brake"><i>«</i>Báseń</button><button data-act="track"><i>◎</i>Nıshana</button><button class="fire" data-act="fire"><i>✛</i>Atıw</button>
+</div></section>
+<section id="panel">
+<div id="brand">NUKUS <b>RUSH</b><span> / &nbsp; ARAL 2035</span></div>
+<div id="eyebrow">Aral teńizi &nbsp; / &nbsp; 2035</div><h1 id="title">HAWA<br>URÍSÍ</h1>
+<div id="brief">3 topar &nbsp; / &nbsp; 9 qarsılas &nbsp; / &nbsp; 1 ushqısh</div>
+<button id="start" disabled><span id="label">Júklenbekte…</span><span>➜</span></button>
+<a href="./" id="back">← &nbsp; Qalaǵa qaytıw</a>
+<div id="help"><span><b>WASD</b> &nbsp;Ushıw</span><span><b>Q</b> &nbsp;Nıshana</span><span><b>SPACE</b> &nbsp;Atıw</span><span><b>E</b> &nbsp;Raketa</span><span><b>F</b> &nbsp;Qorǵanıw</span><span><b>SHIFT / B</b> &nbsp;Tezlik</span><span><b>C</b> &nbsp;Kamera</span></div>
+<div id="touchhelp">Sol jaqta basqarıw · Nıshananı basıp turıń, soń raketa atıń.</div>
+</section>
+<nav><button id="sound" aria-label="Dawıs">♪</button><button id="cam" aria-label="Kamera" hidden>CAM</button><button id="pause" aria-label="Pauza" hidden>Ⅱ</button></nav>
+<script type="module" src="air.js?v=flight1"></script></body></html>
