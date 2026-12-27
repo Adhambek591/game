@@ -63,10 +63,14 @@ async function begin(req,c,store){
  return redirect('https://www.facebook.com/dialog/oauth?'+query,nonce)
 }
 async function request(api,route,token,form){
- const opts={headers:token?{Authorization:'Bearer '+token}:{},redirect:'error',signal:AbortSignal.timeout(9500)};
+ const opts={headers:token?{Authorization:'Bearer '+token}:{},redirect:'error',signal:AbortSignal.timeout(20000),cache:'no-store'};
  if(form){opts.method='POST';opts.body=new URLSearchParams(form)}
  const res=await api(graph+route,opts),data=await res.json();
- if(!res.ok||!data||data.error)throw Error();
+ if(!res.ok||!data||data.error){
+  const err=new Error();
+  if(Number.isSafeInteger(data?.error?.code))err.metaCode=data.error.code;
+  throw err
+ }
  return data
 }
 async function finish(req,q,c,store,env,api){
@@ -81,16 +85,20 @@ async function finish(req,q,c,store,env,api){
  if(!once)return fail();
  const code=q.get('code');
  if(q.has('error')||!code||code.length>8192||q.getAll('code').length!==1)return redirect(callback+'?setup=cancel','');
- // Never include the app secret, code or token in outbound URLs, logs or HTML.
+ // The documented code exchange is a server-only GET. Never log the URL,
+ // follow redirects, cache responses, or copy Graph errors into the browser.
  let step='exchange';
  try{
-  const issued=await request(api,'oauth/access_token',null,{client_id:c.app,client_secret:env.IG_SECRET,code,redirect_uri:callback});
+  const args=new URLSearchParams({client_id:c.app,redirect_uri:callback,client_secret:env.IG_SECRET,code});
+  const issued=await request(api,'oauth/access_token?'+args);
   const token=issued.access_token;
   if(typeof token!=='string'||!/^[!-~]{16,}$/.test(token))throw Error();
   step='account';
   const accounts=await request(api,'me/assigned_instagram_accounts?fields=id,username',token);
-  if(accounts.data?.length!==1||accounts.paging?.next||accounts.data[0].id!==c.id||
-     accounts.data[0].username?.toLowerCase()!==handle)throw Error();
+  if(accounts.data?.length!==1||accounts.paging?.next)throw Error();
+  step='identity';
+  if(accounts.data[0].id!==c.id||accounts.data[0].username?.toLowerCase()!==handle)throw Error();
+  step='portfolio';
   const business=(await request(api,'me?fields=client_business_id',token)).client_business_id;
   if(!id(business))throw Error();
   step='subscribe';
@@ -98,11 +106,15 @@ async function finish(req,q,c,store,env,api){
   if(sub.success!==true)throw Error();
   step='save';
   const ttl=Number(issued.expires_in??5184000);
-  if(!Number.isSafeInteger(ttl)||ttl<=0)throw Error();
-  const until=Date.now()+Math.min(5184000,ttl)*1000;
+  if(!Number.isSafeInteger(ttl)||ttl<0)throw Error();
+  const until=Date.now()+Math.min(5184000,ttl||5184000)*1000;
   await store.put(connection,await protect(c,{token,business,until,app:c.app,config:c.config,id:c.id}));
   return redirect(callback+'?setup=done','')
- }catch{return redirect(callback+'?setup='+step,'')}
+ }catch(err){
+  const reason=Number.isSafeInteger(err?.metaCode)?'&reason='+err.metaCode:
+   err?.name==='TimeoutError'?'&reason=timeout':'';
+  return redirect(callback+'?setup='+step+reason,'')
+ }
 }
 export async function metaLogin42(req,store,env,api=fetch){
  const u=new URL(req.url),q=u.searchParams;
@@ -113,6 +125,8 @@ export async function metaLogin42(req,store,env,api=fetch){
   if(!q.has('setup'))return await finish(req,q,c,store,env,api);
   if(q.get('setup')==='connect')return await begin(req,c,store);
   if(req.method!=='GET')return fail();
+  const reason=q.get('reason')||'';
+  const note=/^\d{1,9}$/.test(reason)?' Meta xatosi '+reason+'.':reason==='timeout'?' Javob vaqti tugadi.':'';
   switch(q.get('setup')){
    // A no-referrer navigation would serialize Origin as null for a form POST.
    // Keep the exact origin check in begin() and suppress cross-site referrers.
@@ -120,9 +134,11 @@ export async function metaLogin42(req,store,env,api=fetch){
    case 'done':return (await resolveMeta42(store,env)).IG_TOKEN?
     page('<p>Studiya hisobi tasdiqlandi. Izohlar va Direct ulandi.</p>'+(env.IG_REEL?'':'<p>Reel belgilanmaguncha xabar yuborilmaydi.</p>')):fail();
    case 'cancel':return fail('Kirish bekor qilindi.');
-   case 'exchange':return fail('Meta token bermadi.',502);
-   case 'account':return fail('Studio profili yoki biznes portfeli tasdiqlanmadi.');
-   case 'subscribe':return fail('Meta xabar va izohlar obunasini tasdiqlamadi.',502);
+   case 'exchange':return fail('Meta token bermadi.'+note,502);
+   case 'identity':return fail('Instagram hisobi studiya profiliga mos kelmadi.');
+   case 'account':return fail('Bitta Instagram profili tanlanishi kerak.'+note);
+   case 'portfolio':return fail('Studiya biznes portfeli tasdiqlanmadi.'+note);
+   case 'subscribe':return fail('Meta xabar va izohlar obunasini tasdiqlamadi.'+note,502);
    case 'save':return fail('Ulanish saqlanmadi.',503);
    default:return fail()
   }
