@@ -50,6 +50,12 @@ body:not(.walk) #touch .stick:after{content:'';position:absolute;left:50%;top:-7
 #menu #steer17 button{margin:0;display:grid;gap:4px;padding:10px 3px;border:1px solid transparent;font-variant-numeric:tabular-nums}
 #menu #steer17 button[aria-pressed=true]{border-color:#54ecc9;background:#13423d;color:#afffec}
 #steer17 small{font-size:12px;font-weight:500}
+</style><style>
+#touch .stick #centre18{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;justify-content:center;z-index:1;box-sizing:border-box;margin:0;padding:0;width:30%;height:30%;min-width:42px;min-height:42px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 43% 18%,#2e3946,#0c1420 76%);font:750 16px/1 Onest,system-ui,sans-serif;color:#ffda83;border:1.5px solid #ffca62;box-shadow:0 2px 7px #0008;touch-action:none;pointer-events:auto}
+body:not(.walk) #touch .stick.offCentre18 #centre18{display:flex}
+#steer17>div.assist18{grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu #steer17 .assist18 button{padding:11px 5px;font-size:14px}
+#steer17 #assistNote18{color:#b3e9da;line-height:1.4;margin:10px 0 14px}
 </style></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
@@ -85,7 +91,7 @@ body:not(.walk) #touch .stick:after{content:'';position:absolute;left:50%;top:-7
 <circle cx="80" cy="80" r="17" fill="#0c1116" stroke="url(#trim7)" stroke-width="1.8"/>
 <path d="M68 86L71 74H74L78 81L80 74H83L80 86H77L73 79L71 86Z" fill="white"/>
 <path d="M82 86L85 74H92Q98 75 92 81L94 86H90L88 81H86L85 86ZM87 77L86 79H90L91 77Z" fill="#ff4241"/>
-</svg></div><div class="pads"><button data-hold="nitro" class="tn">Nitro</button><button data-hold="hand" class="th">Qol tormozı</button><button data-hold="brake" class="tb">Tormoz</button><button data-hold="gas" class="tg">Gaz</button></div></div>
+</svg><button type="button" id="centre18" aria-label="Ruldı tuwrılaw">0°</button></div><div class="pads"><button data-hold="nitro" class="tn">Nitro</button><button data-hold="hand" class="th">Qol tormozı</button><button data-hold="brake" class="tb">Tormoz</button><button data-hold="gas" class="tg">Gaz</button></div></div>
   <div id="tools"><button data-k="Escape">Menyu</button><button data-k="KeyB" id="raceShortcut">Báygi</button><button data-k="KeyC" class="t">Kamera</button><button data-k="Enter" class="t">Sáwbet</button><button data-k="KeyR" class="t">Jolǵa</button><button data-k="KeyE" class="t c">Túsiw</button><button data-k="KeyQ" class="t w">Mashina shaqırıw</button></div>
 </div>
 <section id="start" class="panel"><header><h1>Nókis Rush</h1><div class="notice9">Bul ápiwayı nusqa. Joqarı sapalı nusqası 2027-jılı shıǵadı.</div><p>Nókis qalasında erkin seyil, báygi hám avtobus</p><div class="studio9">
@@ -100,4 +106,4 @@ body:not(.walk) #touch .stick:after{content:'';position:absolute;left:50%;top:-7
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk17a"></script><div id="fine11" role="alert" hidden></div></body></html>
+<script type="module" src="app.js?v=kk18a"></script><div id="fine11" role="alert" hidden></div></body></html>
