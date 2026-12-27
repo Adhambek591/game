@@ -1,6 +1,7 @@
 // Contract for a merchant's verified receipt adapter. This is not a Taps API.
 // Never accept a browser redirect, a screenshot or a typed receipt as settlement.
 import {signed,session16,getSid} from './accounts9.mjs';
+import {owner31} from './admin31.mjs';
 import {publicAds23,reviewer25} from './ads23.mjs';
 const price=29000; // Only for outstanding legacy orders.
 const result=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
@@ -51,6 +52,7 @@ export async function pass16(req,store,env){
  const admin24=await reviewer25(id,env);
  const review24={};
  if(admin24){
+  if(await owner31(id,env))review24.owner31=true;
   const orders=await store.list({prefix:'ad23:order:'});
   review24.pendingAds24=0;
   for(const item of orders.values())if(item.status==='pending'&&item.uid!==id)review24.pendingAds24++

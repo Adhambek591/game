@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d12">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Nukus Rush · Admin</title>
+<style>
+@font-face{font-family:Onest;src:url(/nukus/mobile/fonts/onest-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Onest;src:url(/nukus/mobile/fonts/onest-latin-ext-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0100-024f}
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#090d12;--panel:#121921;--line:#25303c;--muted:#a2b2bf;--mint:#67edc1;--amber:#ffca76;--red:#ff544a}
+body{margin:0;background:var(--bg);color:#f7f9fc;font:15px/1.4 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body,button{font-family:Onest,system-ui,sans-serif}
+button,a{color:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{border:0;padding:0;background:none}button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.55;cursor:progress}
+header{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.wrap{width:min(1080px,100%);margin:auto;padding-inline:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:73px}.logo{font-size:23px;font-weight:900;letter-spacing:-1.2px;transform:skew(-10deg);display:flex;align-items:center}
+.logo b{color:var(--red);font-weight:900;margin-left:4px}.logo i{width:6px;height:17px;background:var(--red);display:inline-block;transform:skew(-13deg);margin-right:4px}
+.logo i+i{opacity:.48;margin-right:9px}
+svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn{border:1px solid #36424f;padding:0 15px;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;background:#161e27}
+.btn:hover{background:#202b37}
+main{padding-block:36px max(32px,env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.05em;line-height:1.18}h2{font-size:19px;letter-spacing:-.03em;font-weight:650}
+.sub,small{font-size:13px;color:var(--muted)}.sub{margin-top:6px}
+#reload{margin-left:auto}
+.light{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 11px #52edbb70}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;min-width:0;padding:24px;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:16px;margin-top:25px}
+.live{position:relative;isolation:isolate;background:radial-gradient(ellipse at 85% 52%,#2a3f4c 0%,#192732 47%,#121a23 89%);display:flex;flex-direction:column;justify-content:space-between}
+.live:before{content:"";position:absolute;top:0;bottom:14%;right:-6%;width:49%;background:repeating-linear-gradient(90deg,#a8c9df0a 0 18%,transparent 18% 24%);transform:skewX(-25deg);z-index:-2;mask-image:linear-gradient(to top,transparent,#000)}
+.live img{position:absolute;right:-1%;top:43%;width:64%;transform:translateY(-50%);z-index:-1;filter:drop-shadow(0 18px 10px #02080ba6)}
+.tag{display:flex;gap:10px;align-items:center;color:var(--mint);font-size:14px;font-weight:650}
+.number{font-size:clamp(50px,6.4vw,79px);line-height:1;font-weight:730;letter-spacing:-.065em;margin:14px 0 22px;text-shadow:0 2px 13px #0005}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ffffff21;padding-top:16px;gap:14px}
+.pair>div+div{border-left:1px solid #ffffff21;padding-left:20px}
+.pair small,.money small{display:block}.pair b{display:block;font-size:26px;font-weight:670;letter-spacing:-.045em;margin-top:2px}
+.tabs{display:flex;background:#090e14;border:1px solid var(--line);padding:3px;border-radius:12px;gap:2px}
+.tabs button{flex:1 0 auto;padding:0 12px;min-height:35px;border-radius:8px;color:var(--muted);font-size:13px}
+.tabs button[aria-pressed=true]{background:#273541;color:white;box-shadow:0 2px 4px #0004}
+.money{margin:20px 0}.money strong{font-size:clamp(28px,4.4vw,43px);font-weight:670;letter-spacing:-.05em}
+.money span{font-size:17px;color:var(--muted);margin-left:7px}
+#payers{color:var(--mint)}
+.bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+.bars{height:142px;display:flex;justify-content:space-between;align-items:end;gap:5px;margin-top:18px}
+.bar{display:flex;flex-direction:column;align-items:center;width:14.28%;gap:7px;font-weight:560;font-size:13px}
+.bar div{background:#4b7f80;border-radius:5px 5px 2px 2px;min-height:2px;width:70%;max-width:40px}
+.bar small{font-size:12px}.bar:last-child div{background:var(--mint)}
+.bar:last-child{color:var(--mint)}.bar:last-child small{color:inherit}
+.meter{display:flex;gap:2px;height:7px;background:#273441;margin:18px 0 14px;border-radius:6px;overflow:hidden}
+.meter i{background:var(--mint)}.meter i+i{background:#9cafff}
+.line{padding:11px 0;display:flex;align-items:center;gap:10px;color:#c4d0db;font-size:14px}
+.line b{margin-left:auto;color:white;font-size:16px}.line i{height:9px;width:9px;background:var(--mint);border-radius:3px;flex:none}
+.line i.secondary{background:#9cafff}
+.queue{margin-top:16px}.queue .row{justify-content:flex-start;gap:8px}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}.states .line{padding:15px;background:#1a2430;border-radius:12px}
+.states .line b{font-size:21px}.states .line:nth-child(1) i{background:#99adbc}.states .line:nth-child(2) i{background:var(--amber)}
+.pay{display:flex;gap:12px;align-items:flex-start;color:var(--amber);margin:18px 0 0;padding:17px 19px;border-radius:14px;background:#201c17;border:1px solid #393025}
+.pay svg{flex:none;margin-top:2px}.pay p{font-size:13px;margin-top:3px;color:#e2ceb1}
+.pay.ok{border-color:#28443b;background:#12221f;color:var(--mint)}.pay.ok p{color:#b8d8cd}
+#locked{max-width:470px;margin:9vh auto 0;text-align:center;padding:34px 20px}
+#locked h2{font-size:23px}#locked p{margin:10px auto 22px;max-width:350px;color:var(--muted)}
+footer{font-size:12px;color:var(--muted);margin:18px 0 0;line-height:1.7}
+@media(max-width:850px){.box{padding:18px;border-radius:17px}.top{grid-template-columns:.92fr 1.08fr}.top .row{flex-wrap:wrap}.live img{width:73%;right:-10%}.states{gap:9px}.states .line{padding:10px}.tabs button{min-height:37px;padding:0 9px}}
+@media(max-width:690px){.wrap{padding-inline:max(15px,env(safe-area-inset-left),env(safe-area-inset-right))}header .wrap{height:62px}.logo{font-size:20px}main{padding-top:23px}#reload{padding:0 12px}#reload span{display:none}.btn{font-size:13px;min-height:41px}.top,.bottom{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}.top{margin-top:18px}.live img{width:min(62%,242px);top:36%;right:0}.number{font-size:57px;margin:10px 0 20px}.pair{padding-top:12px}.pair b{font-size:23px}.tabs{width:100%}.tabs button{min-height:38px}.money{margin:14px 0}.money strong{font-size:34px}.states{grid-template-columns:1fr;margin-top:12px;gap:5px}.states .line{padding:9px 12px}.queue{margin-top:12px}.bars{margin-top:6px}.pay{margin-top:12px;padding:14px}.sub,small{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+ <div class="logo"><i></i><i></i>NUKUS<b>RUSH</b></div>
+ <a id="back" class="btn" href="/nukus/mobile/"><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h17"/></svg>O‘yinga qaytish</a>
+</div></header>
+<main class="wrap">
+ <div class="row">
+  <div><h1>Admin panel</h1><p class="sub" role="status" id="stamp">Profil tekshirilmoqda…</p></div>
+  <button class="btn" id="reload" aria-label="Yangilash"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></svg><span>Yangilash</span></button>
+ </div>
+ <section id="locked" class="box" hidden><h2 id="reason"></h2><p id="explain"></p><button id="retry" class="btn">Qayta tekshirish</button></section>
+ <div id="data" hidden>
+  <div class="top">
+   <section class="box live">
+    <h2 class="tag"><span class="light"></span>Hozir onlayn</h2>
+    <div class="number" id="online"></div>
+    <img src="/nukus/mobile/nr23-gale.webp" alt="">
+    <div class="pair">
+      <div><small>Profillar</small><b id="profiles"></b></div>
+      <div><small>Mehmonlar</small><b id="guests"></b></div>
+    </div>
+   </section>
+   <section class="box">
+    <div class="row"><h2>Reklama</h2><div class="tabs" role="group" aria-label="To‘lov davri">
+      <button aria-pressed="false">Bugun</button><button aria-pressed="false">7 kun</button><button aria-pressed="true">Jami</button>
+    </div></div>
+    <div class="money"><small>Reklama tushumi</small><strong id="amount"></strong><span>so‘m</span></div>
+    <div class="pair">
+      <div><small>To‘lagan mijozlar</small><b id="payers"></b></div>
+      <div><small>To‘langan reklamalar</small><b id="orders"></b></div>
+    </div>
+   </section>
+  </div>
+  <div class="bottom">
+   <section class="box"><h2>Oxirgi 7 kun</h2><p class="sub">Kunlik reklama to‘lovlari soni</p><div id="bars" class="bars"></div></section>
+   <section class="box"><h2>Reklama turlari</h2><p id="period" class="sub"></p>
+    <div class="meter"><i id="meterBoard"></i><i id="meterSpot"></i></div>
+    <div class="line"><i></i>Banner va asfalt<b id="board"></b></div>
+    <div class="line"><i class="secondary"></i>To‘liq ekran<b id="spot"></b></div>
+   </section>
+  </div>
+  <section class="box queue"><h2>Buyurtmalarning joriy holati</h2>
+   <div class="states">
+    <div class="line"><i></i>Tekshiruvda<b id="pending"></b></div>
+    <div class="line"><i></i>To‘lov kutilmoqda<b id="quoted"></b></div>
+    <div class="line"><i></i>Efirda<b id="live"></b></div>
+   </div>
+  </section>
+  <div id="pay" class="pay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><div><b id="payStatus"></b><p id="payText"></p></div></div>
+  <footer>Onlayn hisob oxirgi 35 soniyada aloqada bo‘lgan profillar va mehmon brauzerlarini qamraydi. Bitta mijoz bir necha marta to‘lasa ham davr ichida bir marta sanaladi. Donatlar va qaytarilgan to‘lovlar tushumga kirmaydi. Vaqt Nukus bo‘yicha.</footer>
+ </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('.tabs button')];
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+let period=2,data=null,request,timer;
+if(window!==parent)$('back').onclick=e=>{e.preventDefault();parent.postMessage('closeAdmin31',location.origin)};
+function select(i){
+  if(!data)return;
+  period=i;
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  const p=data.periods[i];
+  for(const key of ['amount','payers','orders','board','spot'])$(key).textContent=fmt(p[key]);
+  $('period').textContent=['Bugun','Oxirgi 7 kun','Barcha davr'][i]+' · '+fmt(p.orders)+' ta to‘lov';
+  for(const t of ['Board','Spot'])$('meter'+t).style.width=(100*p[t.toLowerCase()]/Math.max(p.orders,1))+'%';
+}
+function render(r){
+  data=r;select(period);
+  $('online').textContent=fmt(r.online.total);
+  for(const id of ['profiles','guests'])$(id).textContent=fmt(r.online[id]);
+  for(const id of ['live','pending','quoted'])$(id).textContent=fmt(r.queue[id]);
+  const max=Math.max(1,...r.week);
+  $('bars').replaceChildren(...r.week.map((n,i)=>{
+    const col=document.createElement('div'),bar=document.createElement('div'),day=document.createElement('small');
+    col.className='bar';col.textContent=fmt(n);
+    const date=new Date(r.now+18000000-(6-i)*86400000);
+    day.textContent=i===6?'Bugun':date.toISOString().slice(5,10).split('-').reverse().join('.');
+    bar.style.height=(83*n/max)+'px';col.append(bar,day);return col;
+  }));
+  $('pay').classList.toggle('ok',r.payments);
+  $('payStatus').textContent=r.payments?'Payme sozlangan':'Reklama to‘lovi hali ulanmagan';
+  $('payText').textContent=r.payments?'Faqat server tasdiqlagan to‘lovlar hisobga olinadi.':'Buyurtma berish mumkin. Taps donat havolasi reklama to‘lovini tasdiqlamaydi.';
+  $('stamp').textContent=clock.format(r.now)+' da yangilandi · har 15 soniyada';
+  $('locked').hidden=true;$('data').hidden=false;
+}
+function reset(){
+  clearTimeout(timer);request?.abort();data=null;$('data').hidden=true;$('locked').hidden=true;
+  $('stamp').textContent='Profil tekshirilmoqda…';
+}
+async function refresh(){
+  clearTimeout(timer);
+  if(document.hidden)return;
+  request?.abort();
+  const ctrl=request=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),9000);
+  $('reload').disabled=$('retry').disabled=true;
+  let repeat=true;
+  try{
+    const r=await fetch('/nukus/mobile/api/admin31',{method:'POST',cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctrl.signal});
+    if(!r.ok)throw r.status;
+    const json=await r.json();
+    if(request===ctrl&&!document.hidden)render(json);
+  }catch(e){
+    if(request!==ctrl||document.hidden)return;
+    const denied=e===401||e===403;
+    repeat=!denied;data=null;$('data').hidden=true;$('locked').hidden=false;
+    $('stamp').textContent=denied?'Kirish cheklangan':'Server bilan aloqa uzildi';
+    $('reason').textContent=denied?'Egasi profili kerak':'Ma’lumot olinmadi';
+    $('explain').textContent=denied?'Panelni egasi profili ochilgan brauzerda ishga tushiring. O‘yinda Menyu → Admin tugmasini bosing.':'Internetni tekshiring. 15 soniyadan so‘ng yana urinib ko‘ramiz.';
+  }finally{
+    clearTimeout(timeout);
+    if(request===ctrl){
+      $('reload').disabled=$('retry').disabled=false;
+      if(repeat&&!document.hidden)timer=setTimeout(refresh,15000);
+    }
+  }
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i));
+$('reload').onclick=$('retry').onclick=refresh;
+document.addEventListener('visibilitychange',()=>document.hidden?reset():refresh());
+addEventListener('pagehide',reset);addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&window!==parent)$('back').click()});
+refresh();
+</script>
+</body>
+</html>

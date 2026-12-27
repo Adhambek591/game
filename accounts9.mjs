@@ -11,52 +11,135 @@ export const getSid=r=>(r.headers.get('Cookie')||'').match(/(?:^|; *)__Secure-nu
 export async function signed(raw,header,secret){
  if(!secret||!/^sha256=[a-f0-9]{64}$/.test(header||''))return false;
  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
- return crypto.subtle.verify('HMAC',key,Uint8Array.from(header.slice(7).match(/../g),v=>parseInt(v,16)),enc.encode(raw))
+ return crypto.subtle.verify('HMAC',key,Uint8Array.from(header.slice(7).match(/../g),v=>parseInt(v,16)),typeof raw==='string'?enc.encode(raw):raw)
 }
-export async function acceptMeta(data,db,env,api=fetch){
+// Meta Instagram Login. The callback may be verified before publishing a Reel.
+// No POST processing until one numeric media ID and all credentials are set.
+const igId=id=>typeof id==='string'&&/^[1-9]\d{0,23}$/.test(id);
+const verifyReady=env=>typeof env.IG_VERIFY==='string'&&/^\S{16,256}$/.test(env.IG_VERIFY);
+export const metaReady31=env=>verifyReady(env)&&igId(env.IG_ID)&&igId(env.IG_REEL)&&
+ env.IG_ID!==env.IG_REEL&&/^v\d{2,3}\.0$/.test(env.IG_VERSION||'')&&
+ [env.IG_SECRET,env.IG_TOKEN].every(s=>typeof s==='string'&&/^\S{16,4096}$/.test(s));
+const toMs=t=>Number.isSafeInteger(t)?(t<1e11?t*1000:t):0;
+const recent=(t,now,limit)=>t>now-limit&&t<=now+60000;
+const many=v=>Array.isArray(v)?v:[];
+const expiry31=(key,until)=>'ig31:x:'+String(until).padStart(15,'0')+':'+key;
+// One short-lived state per Reel/commenter, no raw IDs or DM text. Expiry
+// is enforced on every lookup. Sweep old pairs gradually on signed deliveries.
+async function sweep31(store,now){
+ await store.transaction(async db=>{
+  const old=await db.list({prefix:'ig31:x:',end:expiry31('',now+1),limit:32});
+  for(const [k,key] of old){
+   if(!k.startsWith('ig31:x:')||typeof key!=='string'||!key.startsWith('ig31:u:'))continue;
+   if((await db.get(key))?.until<=now)await db.delete(key);
+   await db.delete(k)
+  }
+ })
+}
+export async function acceptMeta(data,store,env,api=fetch){
+ if(!metaReady31(env)||data?.object!=='instagram'||!Array.isArray(data.entry))return;
  const base='https://graph.instagram.com/'+env.IG_VERSION+'/';
  const call=async (path,body)=>{
-  const r=await api(base+path,{headers:{Authorization:'Bearer '+env.IG_TOKEN,'Content-Type':'application/json'},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
-  if(!r.ok)throw Error('Instagram '+r.status);return r.json()
+  const r=await api(base+path,{headers:{Authorization:'Bearer '+env.IG_TOKEN,'Content-Type':'application/json'},
+   redirect:'error',signal:AbortSignal.timeout(5000),...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+  if(!r.ok)throw Error('Instagram request failed');
+  const result=await r.json();
+  if(!result||result.error)throw Error('Instagram request declined');
+  return result
  };
  const say=(recipient,text)=>call(env.IG_ID+'/messages',{recipient,message:{text}});
- for(const e of data.entry||[]){
-  if(String(e.id)!==env.IG_ID)continue;
-  for(const c of e.changes||[]){
-   const v=c.value;
-   if(c.field!=='comments'||!v?.id||String(v.media?.id)!==env.IG_REEL||!v.from?.id||v.from.id===env.IG_ID||! /^(?:\+|nukus\s+city)$/i.test(v.text?.trim()))continue;
-   const key='comment:'+await hash(v.id);
-   if(await db.get(key))continue;
-   const user=await hash(String(v.from.id));
-   await db.put('asked:'+user,Date.now()+7*day);
-   await say({comment_id:v.id},'Nókis Rush oyınına kiriw ushın bizge jazılıń. Keyin usı xabarǵa «Baslaw» dep juwap beriń.');
-   await db.put(key,Date.now()+7*day);
+ const keyFor=async uid=>'ig31:u:'+await hash(env.IG_ID+':'+env.IG_REEL+':'+uid);
+ await sweep31(store,Date.now());
+ for(const e of data.entry){
+  if(e?.id!==env.IG_ID)continue;
+  for(const c of many(e.changes)){
+   const v=c?.value,uid=v?.from?.id,now=Date.now(),at=toMs(e.time);
+   if(c?.field!=='comments'||!igId(v?.id)||!igId(uid)||uid===env.IG_ID||v.media?.id!==env.IG_REEL||
+      typeof v.text!=='string'||v.text.trim()!=='+'||!recent(at,now,7*day))continue;
+   const key=await keyFor(uid),until=at+7*day;
+   // Reserve before posting. A retried transaction must never perform network I/O.
+   const first=await store.transaction(async db=>{
+    if((await db.get(key))?.until>now)return false;
+    await db.put(key,{until,since:now,state:'opening'});
+    await db.put(expiry31(key,until),key);
+    return true
+   });
+   if(!first)continue;
+   const sent=await say({comment_id:v.id},'Sálem! Nókis Rush oyınına silteme alıw ushın @nukus_city3d betine jazıl hám usı xabarǵa «Baslaw» dep juwap ber.');
+   if(sent.recipient_id!==uid||!sent.message_id)continue;
+   await store.transaction(async db=>{
+    const row=await db.get(key);
+    if(row?.state==='opening'&&row.until===until)await db.put(key,{...row,state:'ready',seen:[]})
+   })
   }
-  for(const m of e.messaging||[]){
-   const id=m.sender?.id;
-   if(!id||!/^\d+$/.test(id)||m.message?.is_echo||!m.message?.mid||! /^(?:baslaw|start|tekseriw)$/i.test(m.message.text?.trim())||!(Math.abs(Date.now()-Number(m.timestamp))<day))continue;
-   const user=await hash(String(id)),mid='dm:'+await hash(m.message.mid);
-   if(!((await db.get('asked:'+user))>Date.now())||await db.get(mid))continue;
-   const f=await call(id+'?fields=is_user_follow_business');
-   if(f.is_user_follow_business!==true){
-    await say({id},'Dáslep bizge jazılıń, keyin «Baslaw» dep qayta jazıń.');
-   }else{
-    await say({id},'Nókis Rush · Oyındı ashıw https://test.zagara.app/nukus/mobile/?v=kk9');
+  for(const m of many(e.messaging)){
+   const uid=m?.sender?.id,msg=m?.message,ts=toMs(m?.timestamp),now=Date.now();
+   if(!igId(uid)||uid===env.IG_ID||m.recipient?.id!==env.IG_ID||msg?.is_echo||msg?.is_deleted||
+      typeof msg?.mid!=='string'||!msg.mid||msg.mid.length>1024||typeof msg.text!=='string'||
+      !/^baslaw$/i.test(msg.text.trim())||!recent(ts,now,day))continue;
+   const key=await keyFor(uid),event=await hash(msg.mid);
+   const held=await store.transaction(async db=>{
+    const row=await db.get(key);
+    if(!row||row.until<=now||ts<row.since||row.state!=='ready'||row.seen.includes(event)||
+      row.seen.length>=16||row.busy>now)return false;
+    await db.put(key,{...row,busy:now+20000,claim:event,seen:[...row.seen,event]});return true
+   });
+   if(!held)continue;
+   try{
+    const status=await call(uid+'?fields=id,is_user_follow_business');
+    if(status.id!==uid||typeof status.is_user_follow_business!=='boolean')continue;
+    const follows=status.is_user_follow_business===true;
+    const send=await store.transaction(async db=>{
+     const row=await db.get(key),n=Date.now();
+     if(row?.state!=='ready'||row.claim!==event||row.busy<=n||row.until<=n||!recent(ts,n,day))return false;
+     // Mark before delivery for at-most-once link attempts, even after network timeouts.
+     if(follows)await db.put(key,{until:row.until,state:'closed'});
+     return true
+    });
+    if(send)await say({id:uid},follows?
+     'Jazılǵanıń ushın raxmet! 🏁 Nókis Rush oyının ashıw https://test.zagara.app/':
+     'Aldın @nukus_city3d betine jazıl. Keyin «Baslaw» dep qayta jaz.')
+   }finally{
+    await store.transaction(async db=>{
+     const row=await db.get(key);
+     if(row?.claim===event)await db.put(key,{...row,claim:null,busy:0})
+    })
    }
-   await db.put(mid,Date.now()+day)
   }
  }
+}
+async function instagram31(req,store,env,u){
+ const answer=(status,text=null)=>new Response(text,{status,headers:{'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8'}});
+ if(!verifyReady(env))return answer(503);
+ if(req.method==='GET'){
+  const p=u.searchParams,challenge=p.get('hub.challenge');
+  return p.get('hub.mode')==='subscribe'&&p.get('hub.verify_token')===env.IG_VERIFY&&challenge&&challenge.length<=256?
+   answer(200,challenge):answer(403)
+ }
+ if(req.method!=='POST')return answer(405);
+ if(!metaReady31(env))return answer(503);
+ const limit=262144;
+ if(Number(req.headers.get('Content-Length'))>limit)return answer(413);
+ if(!req.body)return answer(400);
+ const reader=req.body.getReader(),bytes=new Uint8Array(limit);
+ let n=0,data;
+ try{
+  for(;;){
+   const {value,done}=await reader.read();if(done)break;
+   if(n+value.byteLength>limit){await reader.cancel();return answer(413)}
+   bytes.set(value,n);n+=value.byteLength
+  }
+  const raw=bytes.subarray(0,n);
+  if(!await signed(raw,req.headers.get('X-Hub-Signature-256'),env.IG_SECRET))return answer(403);
+  data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))
+ }catch{return answer(400)}
+ try{await acceptMeta(data,store,env);return answer(200,'OK')}
+ catch{return answer(503)}
 }
 export async function profile(req,store,env,clean,notify){
  const u=new URL(req.url),now=Date.now();
  const json=(v,c)=>Response.json(v,{headers:{'Cache-Control':'no-store',...(c?{'Set-Cookie':c}:{})}});
- if(u.pathname.endsWith('/instagram')){
-  if(!env.IG_VERIFY||!env.IG_SECRET||!env.IG_REEL||!env.IG_ID||!env.IG_TOKEN||!env.IG_VERSION)return new Response('Disabled',{status:503});
-  if(req.method==='GET')return u.searchParams.get('hub.mode')==='subscribe'&&u.searchParams.get('hub.verify_token')===env.IG_VERIFY?new Response(u.searchParams.get('hub.challenge')):new Response(null,{status:403});
-  if(req.method!=='POST'||Number(req.headers.get('Content-Length'))>262144)return new Response(null,{status:400});
-  const raw=await req.text();if(!await signed(raw,req.headers.get('X-Hub-Signature-256'),env.IG_SECRET))return new Response(null,{status:403});
-  await acceptMeta(JSON.parse(raw),store,env);return new Response('OK')
- }
+ if(u.pathname.endsWith('/instagram'))return instagram31(req,store,env,u)
  if(req.method!=='POST'||req.headers.get('Origin')!==u.origin||!req.headers.get('Content-Type')?.startsWith('application/json'))return new Response(null,{status:403});
  const raw=await req.text();if(raw.length>750)return new Response(null,{status:413});
  let m;try{m=JSON.parse(raw)}catch{}if(!m||typeof m.op!=='string')return new Response(null,{status:400});
@@ -80,7 +163,7 @@ export async function profile(req,store,env,clean,notify){
    await db.put('user:'+uid,{id:uid,name,friends:[],pending:[]});
    await db.put(fresh,{uid,until:now+365*day});
   }
-  if(!uid)return json({guest:true,enabled:!!env.IG_REEL});
+  if(!uid)return json({guest:true,enabled:metaReady31(env)});
   const a=await db.get('user:'+uid);
   if(!a)return json({guest:true});
   if(['add','accept','remove','deny'].includes(m.op)){

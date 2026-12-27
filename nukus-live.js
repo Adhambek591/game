@@ -1,3 +1,4 @@
+import {admin31,openVisitor31,visitorPulse31} from './admin31.mjs';
 import {pass16,enabled16,license16} from './pass16.mjs';
 import {ads23} from './ads23.mjs';
 import {payme23} from './payme23.mjs';
@@ -21,7 +22,7 @@ export default {
     u.pathname='/';return env.ASSETS.fetch(new Request(u,req));
    }
   }
-  if(['/nukus/mobile/api/profile','/nukus/mobile/api/friends','/nukus/mobile/api/instagram','/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16','/nukus/mobile/api/ads23','/nukus/mobile/api/payme23'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
+  if(['/nukus/mobile/api/admin31','/nukus/mobile/api/visitor31','/nukus/mobile/api/profile','/nukus/mobile/api/friends','/nukus/mobile/api/instagram','/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16','/nukus/mobile/api/ads23','/nukus/mobile/api/payme23'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
   const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426});
@@ -53,6 +54,8 @@ export class NukusPlaza extends DurableObject {
  async fetch(req){
   const url=new URL(req.url),mobile=url.pathname==='/nukus/mobile/ws',group=mobile&&url.searchParams.get('room');
   if(['/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(url.pathname))return pass16(req,this.ctx.storage,this.env);
+  if(url.pathname==='/nukus/mobile/api/admin31')return admin31(req,this.ctx,this.env);
+  if(url.pathname==='/nukus/mobile/api/visitor31')return openVisitor31(req,this.ctx);
   if(url.pathname==='/nukus/mobile/api/ads23')return ads23(req,this.ctx.storage,this.env);
   if(url.pathname==='/nukus/mobile/api/payme23')return payme23(req,this.ctx.storage,this.env);
   if(url.pathname==='/nukus/mobile/api/friends'){
@@ -84,6 +87,7 @@ export class NukusPlaza extends DurableObject {
  }
  webSocketMessage(s,raw){
   const a=s.deserializeAttachment(),now=Date.now();
+  if(a?.visitor31)return visitorPulse31(s,a,raw,now);
   if(a?.social16)return packet16(this,s,a,raw,now);
   if(a?.mobile)return mobilePacket(this,s,a,raw);
   if(!a||typeof raw!=='string'||raw.length>150)return s.close(1008,'Invalid');
@@ -95,7 +99,7 @@ export class NukusPlaza extends DurableObject {
   s.serializeAttachment({id:a.id,t:now,v});this.send(s,[a.id,...v])
  }
  webSocketClose(s,code){
-  const a=s.deserializeAttachment();if(a?.social16){offline16(this,s,a);try{s.close(1000,'Bye')}catch{}return}
+  const a=s.deserializeAttachment();if(a?.visitor31){try{s.close(1000,'Bye')}catch{}return}if(a?.social16){offline16(this,s,a);try{s.close(1000,'Bye')}catch{}return}
   if(a?.ticket&&!a.assembled)abortRoom16(this,a.ticket.key,'Dosıńız baylanıstan shıqtı');
   if(a?.mobile&&a.game)match(this,s,a,{t:'duel',op:'leave',key:a.game.key});
   if(a)this.send(s,a.mobile?{t:'out',id:a.id}:['left',a.id]);

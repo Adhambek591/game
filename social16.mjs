@@ -74,6 +74,7 @@ export async function packet16(d,s,a,raw,now=Date.now()){
  const note=msg=>send(s,{op:'note',msg});
  if(a.offer&&now>=a.offer.until)return closeOffer(d,a,'Shaqırıw waqtı tawsıldı');
  if(m.op==='idle'){
+  if(a.visible31!==(m.visible31!==false)){a.visible31=m.visible31!==false;put(s,a)}
   if(!a.offer&&a.busy!==(m.busy===true)){a.busy=m.busy===true;put(s,a);presence(d,a,true)}
   return
  }
