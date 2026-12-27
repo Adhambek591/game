@@ -1,0 +1,38 @@
+{
+  "id": "/nukus/mobile/",
+  "scope": "/nukus/mobile/",
+  "start_url": "/nukus/mobile/",
+  "name": "Nókis Rush",
+  "short_name": "Nókis Rush",
+  "lang": "kaa",
+  "dir": "ltr",
+  "description": "Nókis qalasında erkin seyil, doslar menen báygi hám tapsırmalar.",
+  "display": "standalone",
+  "background_color": "#0f2024",
+  "theme_color": "#0f2024",
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "nr22-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "nr22-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "nr22-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
