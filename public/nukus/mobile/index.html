@@ -40,6 +40,16 @@
 #pass16::backdrop{background:#040d16d1}
 #menu nav{overflow:auto;min-height:0;min-width:0;overscroll-behavior:contain}
 #menu nav button{flex-shrink:0}
+</style><style>
+#touch .stick .drive-wheel{transition:none;filter:drop-shadow(0 3px 4px #0004)}
+body:not(.walk) #touch .stick{width:clamp(116px,min(42svh,32vw),184px);left:calc(17px + var(--l));bottom:calc(19px + var(--b))}
+body:not(.walk) #touch .stick:after{content:'';position:absolute;left:50%;top:-7px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #ffbf4a;pointer-events:none}
+#steer17{border:1px solid #37525b;border-radius:14px;padding:14px;margin:0 0 16px}
+#steer17 p{margin:6px 0 10px;font-size:13px;line-height:1.42;color:#abcacb}
+#steer17>div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#menu #steer17 button{margin:0;display:grid;gap:4px;padding:10px 3px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+#menu #steer17 button[aria-pressed=true]{border-color:#54ecc9;background:#13423d;color:#afffec}
+#steer17 small{font-size:12px;font-weight:500}
 </style></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
@@ -90,4 +100,4 @@
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk16b"></script><div id="fine11" role="alert" hidden></div></body></html>
+<script type="module" src="app.js?v=kk17a"></script><div id="fine11" role="alert" hidden></div></body></html>
