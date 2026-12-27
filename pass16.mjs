@@ -47,5 +47,13 @@ export async function pass16(req,store,env){
  // submitted profile ID, screenshot, link click or return URL as payment.
  const approved=String(env.NR_ADFREE_IDS||'').split(',').some(s=>s.trim().toUpperCase()===id);
  const adFree=approved||(await license16(store,id)).paid;
- return result({mode:'donate',id,adFree,...(adFree?{boards:[],spots:[]}:await publicAds23(store))})
+ // Review counts are private, including for ad-free moderators.
+ const admin24=String(env.NR_AD_ADMIN_IDS||'').split(',').some(v=>v.trim().toUpperCase()===id);
+ const review24={};
+ if(admin24){
+  const orders=await store.list({prefix:'ad23:order:'});
+  review24.pendingAds24=0;
+  for(const item of orders.values())if(item.status==='pending'&&item.uid!==id)review24.pendingAds24++
+ }
+ return result({mode:'donate',id,adFree,...review24,...(adFree?{boards:[],spots:[]}:await publicAds23(store))})
 }

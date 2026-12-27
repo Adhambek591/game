@@ -328,6 +328,42 @@ html.installed22 [data-install22]{display:none!important}
  #start #sf .actions22 :is(button,a){min-height:36px!important;padding:4px;font-size:12px}
  #start #sf{gap:7px}
 }
+</style><style id="mobile24">/* Menu and game buttons use the visible viewport, not the browser's large viewport. */
+:root{--view24:100vh;--top24:0px}
+[data-reviews24]::after{content:attr(data-reviews24);display:inline-block;vertical-align:middle;margin-inline-start:5px;min-width:18px;padding:1px 4px;line-height:16px;border-radius:12px;background:#ffbe47;color:#102030;font:800 12px/16px system-ui}
+@supports(height:100dvh){:root{--view24:100dvh}}
+#menu{--above24:max(12px,var(--t));--below24:max(12px,var(--b));--room24:calc(var(--view24) - var(--above24) - var(--below24));--box24:min(560px,var(--room24),90vh);
+ inset:auto max(0px,var(--r)) auto max(0px,var(--l));margin:0 auto;top:calc(var(--top24) + var(--above24) + (var(--room24) - var(--box24)) * .5);
+ width:min(760px,calc(100vw - var(--l) - var(--r) - 20px));height:var(--box24);min-height:0;max-height:var(--room24);grid-template-rows:minmax(0,1fr);background:#10242afa;overflow:clip}
+#menu #body{min-width:0;min-height:0;overscroll-behavior:contain;overflow-y:auto}
+#menu nav{background:#162f36;position:relative;z-index:2}
+body.touch #hud{top:var(--top24);bottom:auto;height:var(--view24)}
+body.touch #hud #tools{top:max(12px,var(--t))}
+body.touch:has(#menu:not([hidden])) #tools{visibility:hidden;pointer-events:none}
+@media(max-width:700px){
+ #menu{--box24:min(var(--room24),92vh);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:16px}
+ #menu nav{display:flex;flex-direction:row;align-items:center;overflow:auto hidden;gap:5px;padding:7px 9px 7px 0;border-bottom:1px solid #80babb3d;scrollbar-width:none;touch-action:pan-x}
+ #menu nav::-webkit-scrollbar{display:none}
+ #menu nav button,#menu nav #menuInstall22{height:42px;min-height:42px;padding:8px 12px;font-size:14px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+ #menu nav button.pri{position:sticky;left:8px;z-index:2;color:#1e1b0a;background:#ffc453;box-shadow:0 0 0 8px #162f36;margin:0 6px 0 8px;padding-inline:10px}
+ #menu nav .on{background:#25514f;color:#a5ffe4}
+ #menu #body{padding:14px}
+ #menu #body h2{font-size:23px;margin:0 0 10px}
+}
+#garage23{max-height:calc(var(--view24) - max(12px,var(--t)) - max(12px,var(--b)))}
+:is(#garage23,#menu) .choose16 button img{padding:0;object-fit:cover;aspect-ratio:352/184}
+#menu #steer17 .style24{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+#menu #steer17 button[data-style24]{min-height:44px;align-content:center}
+body:not(.walk)[data-style24=slide] #touch .stick{border-radius:14px;touch-action:none;overflow:visible}
+body:not(.walk)[data-style24=slide] #touch .stick:before{
+ content:"";position:absolute;pointer-events:none;left:1%;right:1%;bottom:-10px;height:6px;border-radius:6px;
+ box-shadow:0 1px 6px #000b;background:linear-gradient(90deg,transparent calc(50% - 1px),#fff 0 calc(50% + 1px),transparent 0),radial-gradient(ellipse 5px 10px at var(--turn24,50%) 50%,#ffca59 90%,transparent 100%),#0e222fe6}
+body:not(.walk)[data-style24=slide] #touch .stick .arrows24{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.arrows24{display:none}
+.arrows24 b{display:grid;place-items:center;width:19%;height:29%;border-radius:11px;color:#fff;background:#0a1d29bc;font:700 20px/1 system-ui;box-shadow:0 0 0 1px #edffff40}
+.arrows24 b.on{background:#fed06c;color:#071c21}
+body.touch:not(.walk)[data-style24=slide] #touch .stick #centre18{min-width:34px;min-height:34px;pointer-events:none;font-size:13px}
+@media(max-height:510px) and (orientation:landscape){#menu #body .choose16 button img{object-fit:contain;background:#2f444d}}
 </style></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
@@ -380,7 +416,7 @@ html.installed22 [data-install22]{display:none!important}
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk23a"></script><div id="fine11" role="alert" hidden></div><dialog id="how22" aria-labelledby="howTitle22"><article>
+<script type="module" src="app.js?v=kk24a"></script><div id="fine11" role="alert" hidden></div><dialog id="how22" aria-labelledby="howTitle22"><article>
 <header><img width="52" height="52" alt="" src="nr22-180.png"><div><h2 id="howTitle22">Oyındı ornatıw</h2><small>NÓKIS RUSH</small></div></header>
 <ol></ol><p>Oyın biypul. Oynaw ushın internet kerek.</p>
 <button type="button">Túsinikli</button></article></dialog></body></html>
