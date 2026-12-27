@@ -1,7 +1,7 @@
 // Contract for a merchant's verified receipt adapter. This is not a Taps API.
 // Never accept a browser redirect, a screenshot or a typed receipt as settlement.
 import {signed,session16,getSid} from './accounts9.mjs';
-import {publicAds23} from './ads23.mjs';
+import {publicAds23,reviewer25} from './ads23.mjs';
 const price=29000; // Only for outstanding legacy orders.
 const result=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
 // Compatibility with the shared worker. Joining a room never requires payment.
@@ -48,7 +48,7 @@ export async function pass16(req,store,env){
  const approved=String(env.NR_ADFREE_IDS||'').split(',').some(s=>s.trim().toUpperCase()===id);
  const adFree=approved||(await license16(store,id)).paid;
  // Review counts are private, including for ad-free moderators.
- const admin24=String(env.NR_AD_ADMIN_IDS||'').split(',').some(v=>v.trim().toUpperCase()===id);
+ const admin24=await reviewer25(id,env);
  const review24={};
  if(admin24){
   const orders=await store.list({prefix:'ad23:order:'});

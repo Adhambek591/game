@@ -3,6 +3,7 @@
   "name": "qirq-qiz",
   "compatibility_date": "2026-11-01",
   "main": "./nukus-live.js",
+  "vars": { "NR_AD_REVIEWER_SHA256": "3ee33edb1bfe3aba8ce8d73c1cb5a242e7d2c3cbd74caec679fba3b3f275040f" },
   "durable_objects": {
     "bindings": [{ "name": "NUKUS_PLAZA", "class_name": "NukusPlaza" }]
   },

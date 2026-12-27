@@ -136,10 +136,21 @@ export async function revoke23(db,id,tx,now=Date.now()){
  return true
 }
 
+// Only a server session can supply the account ID. The public friend
+// code is not a credential. An explicit staff list overrides the site setting.
+export async function reviewer25(uid,env){
+ if(!/^[A-F0-9]{10}$/.test(uid||''))return false;
+ if(env.NR_AD_ADMIN_IDS!==undefined)
+  return String(env.NR_AD_ADMIN_IDS).split(',').some(s=>s.trim().toUpperCase()===uid);
+ if(!/^[a-f0-9]{64}$/.test(env.NR_AD_REVIEWER_SHA256||''))return false;
+ const bytes=new TextEncoder().encode('nr:ads:review:v1:'+uid);
+ const data=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(data),b=>b.toString(16).padStart(2,'0')).join('')===env.NR_AD_REVIEWER_SHA256
+}
 async function perform(db,sid,env,m){
  const account=await session16(db,sid),uid=account?.u?.id;
  if(!/^[A-F0-9]{10}$/.test(uid||''))return error('login',401);
- const now=Date.now(),admin=String(env.NR_AD_ADMIN_IDS||'').split(',').some(s=>s.trim().toUpperCase()===uid);
+ const now=Date.now(),admin=await reviewer25(uid,env);
  const key='ad23:rate:'+uid;
  let rate=await db.get(key);
  if(!rate||rate.until<=now)rate={until:now+60000,n:0};
