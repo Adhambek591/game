@@ -1,4 +1,6 @@
-import {profile} from './accounts9.mjs';
+import {pass16,enabled16,license16} from './pass16.mjs';
+import {open16,offline16,packet16,admit16,assemble16,changed16,relay16,voicePair16,abortRoom16} from './social16.mjs';
+import {profile,session16,getSid} from './accounts9.mjs';
 import {duel,chat,same} from './duels.mjs';
 import {clean} from './nukus-mobile-filter.js';
 import { DurableObject } from 'cloudflare:workers';
@@ -17,29 +19,57 @@ export default {
     u.pathname='/';return env.ASSETS.fetch(new Request(u,req));
    }
   }
-  if(['/nukus/mobile/api/profile','/nukus/mobile/api/instagram'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
+  if(['/nukus/mobile/api/profile','/nukus/mobile/api/friends','/nukus/mobile/api/instagram','/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
   const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426});
   const code=u.searchParams.get('room')||'',page=u.searchParams.get('page')||'0';
   if(!/^(random|[A-F0-9]{12})?$/.test(code)||!/^\d{1,6}$/.test(page))return new Response(null,{status:400});
-  const name=!mobile?'berdaq-v1':code&&code!=='random'?'private9-'+code:code==='random'?'random9-'+page:page==='0'?'nukus-mobile-v1':'town9-'+page;
-  return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName(name)).fetch(req);
+  if(mobile&&code==='random')return new Response(null,{status:403});
+  const name=!mobile?'berdaq-v1':code?'race16-'+code:page==='0'?'nukus-mobile-v1':'town9-'+page;
+  const room=env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName(name));
+  if(!mobile)return room.fetch(req);
+  const headers=new Headers(req.headers);headers.delete('X-NR16');
+  const sid=getSid(req),who=sid&&await env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).member16(sid,code);
+  if(code&&!who)return new Response(null,{status:403});
+  if(who)headers.set('X-NR16',JSON.stringify(who));
+  return room.fetch(new Request(req,{headers}));
  }
 };
 export class NukusPlaza extends DurableObject {
- fetch(req){
-  const url=new URL(req.url),group=url.searchParams.get('room');
-  if(url.pathname.startsWith('/nukus/mobile/api/'))return profile(req,this.ctx.storage,this.env,clean);
-  const mobile=new URL(req.url).pathname==='/nukus/mobile/ws';
+ async member16(sid,key){
+  const login=await session16(this.ctx.storage,sid);
+  if(!login)return null;
+  if(enabled16(this.env)){
+   const state=await license16(this.ctx.storage,login.u.id);
+   if(!state.paid&&state.remaining===0)return null
+  }
+  return key?admit16(this,login.u,key):{uid:login.u.id}
+ }
+ async voice16(a,b,key){return voicePair16(this,a,b,key)}
+ async abort16(key,msg){abortRoom16(this,key,msg)}
+ async fetch(req){
+  const url=new URL(req.url),mobile=url.pathname==='/nukus/mobile/ws',group=mobile&&url.searchParams.get('room');
+  if(['/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(url.pathname))return pass16(req,this.ctx.storage,this.env);
+  if(url.pathname==='/nukus/mobile/api/friends'){
+   if(req.method!=='GET'||req.headers.get('Origin')!==url.origin||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response(null,{status:403});
+   const login=await session16(this.ctx.storage,getSid(req));
+   if(!login)return new Response(null,{status:403});
+   const [client,socket]=Object.values(new WebSocketPair());
+   open16(this,socket,login.u,login.until);
+   return new Response(null,{status:101,webSocket:client})
+  }
+  if(url.pathname.startsWith('/nukus/mobile/api/'))return profile(req,this.ctx.storage,this.env,clean,(ids,revoke)=>changed16(this,ids,revoke));
+  const who=mobile&&JSON.parse(req.headers.get('X-NR16')||'null');
+  if(group&&(who?.key!==group||who.until<=Date.now()||!who.roster.includes(who.uid)))return new Response(null,{status:403});
   const sockets=this.ctx.getWebSockets();
   const pair=new WebSocketPair(),[client,socket]=Object.values(pair);
-  if(sockets.length>=(mobile?(group?8:24):12)||mobile&&group==='random'&&sockets.some(s=>s.deserializeAttachment()?.game)){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
+  if(sockets.length>=(mobile?(group?8:24):12)||group&&sockets.some(s=>s.deserializeAttachment()?.game||s.deserializeAttachment()?.pid===who.uid)){socket.accept();if(mobile)socket.send(JSON.stringify({t:'full'}));socket.close(4001,'Full')}
   else{
    let id=1;const peers=sockets.map(s=>s.deserializeAttachment());
    while(peers.some(p=>p.id===id))id++;
    this.ctx.acceptWebSocket(socket);
-   socket.serializeAttachment({id,t:0,v:null,mobile});if(!mobile)
+   socket.serializeAttachment({id,t:0,v:null,mobile,pid:who?.uid,ticket:group?who:null});if(!mobile)
    socket.send(JSON.stringify(['join',id,peers.filter(p=>p.v).map(p=>[p.id,...p.v])]));
   }
   return new Response(null,{status:101,webSocket:client})
@@ -50,6 +80,7 @@ export class NukusPlaza extends DurableObject {
  }
  webSocketMessage(s,raw){
   const a=s.deserializeAttachment(),now=Date.now();
+  if(a?.social16)return packet16(this,s,a,raw,now);
   if(a?.mobile)return mobilePacket(this,s,a,raw);
   if(!a||typeof raw!=='string'||raw.length>150)return s.close(1008,'Invalid');
   if(now-a.t<75)return;
@@ -60,7 +91,9 @@ export class NukusPlaza extends DurableObject {
   s.serializeAttachment({id:a.id,t:now,v});this.send(s,[a.id,...v])
  }
  webSocketClose(s,code){
-  const a=s.deserializeAttachment();if(a?.mobile&&a.game)match(this,s,a,{t:'duel',op:'leave',key:a.game.key});
+  const a=s.deserializeAttachment();if(a?.social16){offline16(this,s,a);try{s.close(1000,'Bye')}catch{}return}
+  if(a?.ticket&&!a.assembled)abortRoom16(this,a.ticket.key,'Dosıńız baylanıstan shıqtı');
+  if(a?.mobile&&a.game)match(this,s,a,{t:'duel',op:'leave',key:a.game.key});
   if(a)this.send(s,a.mobile?{t:'out',id:a.id}:['left',a.id]);
   try{s.close(1000,'Bye')}catch{}
  }
@@ -70,10 +103,12 @@ const list=new Set(['sayan','tumar','shabada','karvan','labo','gale','sting','ar
 const number=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const cleanText=(s,n)=>clean(String(s||'').normalize('NFKC').replace(/[\p{C}<>]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n));
 function mobilePacket(room,s,a,raw){
- if(typeof raw!=='string'||raw.length>720)return s.close(1008,'Invalid');
+ if(typeof raw!=='string'||raw.length>16384)return s.close(1008,'Invalid');
  const now=Date.now(),send=m=>s.send(JSON.stringify(m));let m;
  try{m=JSON.parse(raw)}catch{return s.close(1008,'Invalid')}
  if(!m||typeof m.t!=='string')return;
+ if(m.t!=='voice16'&&raw.length>720)return s.close(1008,'Invalid');
+ if(a.ticket&&!a.game&&a.ticket.until<=now)return s.close(4003,'Expired');
  if(now-(a.bin||0)>1000){a.bin=now;a.count=0}
  if(++a.count>32)return s.close(1008,'Rate');
  const save=()=>s.serializeAttachment(a);
@@ -81,12 +116,13 @@ function mobilePacket(room,s,a,raw){
   const others=room.ctx.getWebSockets().map(k=>k.deserializeAttachment()?.public).filter(Boolean);
   let n=cleanText(m.n,16)||'Oyınshı '+a.id;
   if(others.some(p=>p.n===n))n+=' #'+a.id;
-  a.v8=m.v8===true;a.public={id:a.id,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
+  a.v8=m.v8===true;a.public={id:a.id,pid:a.pid,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
   send({t:'me',id:a.id,n,cfg:{qish:false,vaqt:'oyinchi',bannerlar:[]},s:now});
   for(const p of others)send({t:'in',p});
-  room.send(s,{t:'in',p:a.public});
+  room.send(s,{t:'in',p:a.public});save();if(a.ticket)assemble16(room);return;
  }else if(m.t==='ping'&&Number.isFinite(m.c)){send({t:'pong',c:m.c,s:now})}
  else if(!a.public)return;
+ else if(m.t==='voice16'){save();return relay16(room,s,a,m,now)}
  else if(m.t==='duel'||a.game?.until<=now){
   match(room,s,a,m);if(m.t==='duel'){save();return}
  }

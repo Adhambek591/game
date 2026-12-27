@@ -6,20 +6,7 @@ export function duel(a,m,list,send,save,now=Date.now()){
  const emit=(p,op,opt={})=>send(p,{t:'duel',op,...opt});
  const note=msg=>{emit(a,'note',{msg});return true};
  const close=(p,msg)=>{const key=p.game.key;delete p.game;save(p);emit(p,'end',{key,msg})};
- if(is&&m.op==='invite'){
-   if(!a.v8||!Number.isInteger(m.route)||!tracks[m.route]||!Number.isInteger(m.id))return true;
-   if(x||a.solo)return note('Aldın báygini toqtatıń');
-   if(now-(a.invited||0)<6000)return note('Biraz kútiń');
-   const pool=list().filter(b=>b.id!==a.id&&b.v8&&!b.game&&!b.solo&&(!m.id||m.id===b.id));
-   if(!pool.length)return note('Bos oyınshı joq');
-   a.invited=now;
-   const key=a.id+'-'+now,host=a.id,route=m.route,until=now+20000;
-   for(const p of [a,...pool]){
-     p.game={key,host,route,joined:p===a,phase:0,until,cp:0,i:1};save(p);
-     emit(p,'offer',{...p.game,other:p===a?pool[0].id:host,seat:p===a?0:1,all:!m.id,count:1});
-   }
-   return true;
- }
+ if(is&&m.op==='invite')return note('Báygige tek doslardı shaqırıń');
  if(!x||is&&m.key!==x.key)return is;
  const key=x.key;
  let players=[a,...list().filter(p=>p.id!==a.id&&p.game?.key===key)];
@@ -31,37 +18,23 @@ export function duel(a,m,list,send,save,now=Date.now()){
      const scores=ranks();for(const p of players){delete p.game;save(p);emit(p,'finish',{key,scores})}
    }
  }
- function load(){
-  if(!players.some(p=>p.id===x.host)||players.filter(p=>p.game.joined).length<2)return stop('Qarsılas qosılmadı');
-  for(const p of players)if(!p.game.joined)close(p,'Shaqırıw tamamlandı');
-  players=players.filter(p=>p.game);
-  players.sort((p,q)=>Number(q.id===x.host)-Number(p.id===x.host)||p.id-q.id);
-  const ids=players.map(p=>p.id);
-  players.forEach((p,seat)=>{Object.assign(p.game,{phase:1,seat,until:now+75000});save(p);emit(p,'load',{...p.game,ids})})
- }
  function start(){
-  if(players.length<2)return stop('Qarsılas shıqtı');
+  if(players.length<2||players.length!==a.ticket?.roster.length)return stop('Qarsılas shıqtı');
   if(!players.every(p=>p.game.ready))return;
   const at=now+4300,until=now+1800000;
   for(const p of players){Object.assign(p.game,{at,until,phase:2});save(p)}
-  broadcast('start',{at,phase:2,until,ids:players.map(p=>p.id)})
+  broadcast('start',{at,phase:2,until,ids:players.slice().sort((p,q)=>p.game.seat-q.game.seat).map(p=>p.id)})
  }
  if(is&&m.op==='leave'){
-   if(!x.phase&&a.id===x.host){stop('Báygi biykar etildi');return true}
+   if(x.phase!==2||now<x.at){stop('Báygi biykar etildi');return true}
    close(a,'Báygiden shıqtıńız');players.shift();
-   if(!x.phase){
-     if(players.every(p=>p.game.joined))load();else broadcast('joined',{count:players.filter(p=>p.game.joined).length})
-   }else{
-     if(players.length<2&&!players[0]?.game.time)stop('Qarsılas shıqtı');
-     else{broadcast('left',{id:a.id});if(x.phase===1)start();else settle()}
-   }return true
+   if(players.length<2&&!players[0]?.game.time)stop('Qarsılas shıqtı');
+   else {broadcast('left',{id:a.id});settle()}
+   return true
  }
- if(x.until<=now){if(!x.phase)load();else stop('Waqıt tamamlandı');return is}
+ if(x.until<=now){stop('Waqıt tamamlandı');return is}
  if(!is)return false;
- if(!x.phase){
-  if(m.op==='accept'&&!x.joined){x.joined=true;save(a);broadcast('joined',{count:players.filter(p=>p.game.joined).length})}
-  if(players.filter(p=>p.game.joined).length>=8||players.every(p=>p.game.joined)||m.op==='launch'&&a.id===x.host&&players.some(p=>p!==a&&p.game.joined))load();
- }else if(x.phase===1&&m.op==='ready'){
+ if(x.phase===1&&m.op==='ready'){
   x.ready=true;save(a);start()
  }else if(m.op==='progress'&&x.phase===2&&now>=x.at&&!x.time){
    const r=tracks[x.route],gate=r.g[x.cp];

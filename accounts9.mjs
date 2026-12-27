@@ -7,7 +7,7 @@ const err=msg=>({error:msg});
 const day=86400000;
 const safeName=v=>String(v||'').normalize('NFKC').replace(/[^\p{L}\p{N}_ .-]/gu,'').trim().slice(0,16);
 const cookie=(sid,age=2592000)=>'__Secure-nukus9='+sid+'; Path=/nukus/mobile/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
-const getSid=r=>(r.headers.get('Cookie')||'').match(/(?:^|; *)__Secure-nukus9=([a-f0-9]{32})(?:;|$)/)?.[1];
+export const getSid=r=>(r.headers.get('Cookie')||'').match(/(?:^|; *)__Secure-nukus9=([a-f0-9]{32})(?:;|$)/)?.[1];
 export async function signed(raw,header,secret){
  if(!secret||!/^sha256=[a-f0-9]{64}$/.test(header||''))return false;
  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
@@ -47,7 +47,7 @@ export async function acceptMeta(data,db,env,api=fetch){
   }
  }
 }
-export async function profile(req,store,env,clean){
+export async function profile(req,store,env,clean,notify){
  const u=new URL(req.url),now=Date.now();
  const json=(v,c)=>Response.json(v,{headers:{'Cache-Control':'no-store',...(c?{'Set-Cookie':c}:{})}});
  if(u.pathname.endsWith('/instagram')){
@@ -65,7 +65,9 @@ export async function profile(req,store,env,clean){
  const ip=await hash((req.headers.get('CF-Connecting-IP')||'')+':'+Math.floor(now/day));
  const create=m.op==='create';
  const newSid=rand(),fresh='sid:'+await hash(newSid);
- return store.transaction(async db=>{
+ let changed,revoke;
+ const res=await store.transaction(async db=>{
+  changed=null;revoke=null;
   if(m.op!=='me'){
    const k='rate:'+ip,v=await db.get(k)||{t:0,n:0};
    if(v.t+60000<now){v.t=now;v.n=0}
@@ -81,9 +83,10 @@ export async function profile(req,store,env,clean){
   if(!uid)return json({guest:true,enabled:!!env.IG_REEL});
   const a=await db.get('user:'+uid);
   if(!a)return json({guest:true});
-  if(['add','accept','remove','deny','invite'].includes(m.op)){
+  if(['add','accept','remove','deny'].includes(m.op)){
    if(!valid||uid===id)return json(err('ID nadurıs'));
    const b=await db.get('user:'+id);if(!b)return json(err('Oyınshı tabılmadı'));
+   const prior=[a.pending.length,a.friends.length,b.pending.length,b.friends.length].join();
    if(m.op==='add'&&!b.pending.includes(uid)&&!a.friends.includes(id)){
     if(b.pending.length>=30)return json(err('Dizim tolı'));b.pending.push(uid)
    }
@@ -94,10 +97,26 @@ export async function profile(req,store,env,clean){
     a.friends.push(id);b.friends.push(uid)
    }
    if(m.op==='remove'){a.friends=a.friends.filter(p=>p!==id);b.friends=b.friends.filter(p=>p!==uid);if(a.invite?.by===id)delete a.invite;if(b.invite?.by===uid)delete b.invite}
-   if(m.op==='invite'&&a.friends.includes(id)&&/^[A-F0-9]{12}$/.test(m.room))b.invite={room:m.room,by:uid,until:now+600000};
-   await db.put('user:'+id,b);await db.put('user:'+uid,a)
+   if([a.pending.length,a.friends.length,b.pending.length,b.friends.length].join()!==prior){
+    if(m.op==='remove'&&a.race16&&a.race16.key===b.race16?.key){
+     if(a.race16.until+1900000>now)revoke=a.race16;
+     delete a.race16;delete b.race16
+    }
+    await db.put('user:'+id,b);await db.put('user:'+uid,a);
+    changed=[uid,id];
+   }
   }
   const names=async ids=>Promise.all(ids.map(async id=>({id,name:(await db.get('user:'+id))?.name||id})));
-  return json({id:uid,name:a.name,friends:await names(a.friends),pending:await names(a.pending),invite:a.invite?.until>now?a.invite:null},create&&!(session?.until>now)?cookie(newSid,31536000):null)
+  return json({id:uid,name:a.name,friends:await names(a.friends),pending:await names(a.pending)},create&&!(session?.until>now)?cookie(newSid,31536000):null)
  })
+
+ if(changed&&notify)await notify(changed,revoke);
+ return res;
+}
+export async function session16(store,sid){
+ if(!/^[a-f0-9]{32}$/.test(sid||''))return null;
+ const session=await store.get('sid:'+await hash(sid));
+ if(!(session?.until>Date.now()))return null;
+ const u=await store.get('user:'+session.uid);
+ return u?{u,until:session.until}:null
 }
