@@ -56,6 +56,37 @@ body:not(.walk) #touch .stick.offCentre18 #centre18{display:flex}
 #steer17>div.assist18{grid-template-columns:repeat(2,minmax(0,1fr))}
 #menu #steer17 .assist18 button{padding:11px 5px;font-size:14px}
 #steer17 #assistNote18{color:#b3e9da;line-height:1.4;margin:10px 0 14px}
+</style><style>
+#arc20{font-size:15px;line-height:1.36}
+#arc20 h3{margin:12px 0 4px;text-transform:none;letter-spacing:-.02em;font-size:20px;color:#ffcf89}
+#arc20 p{max-width:62ch;margin:0 0 12px;color:#ecf5f1}
+#arc20 aside,#body .taxiStars20{color:#a2e7d6;font-size:13px;margin:9px 0}
+#menu nav [data-t="Aral"]{color:#a8ffe7}
+.a20cover{border-radius:12px;isolation:isolate;background:linear-gradient(158deg,#063746 14%,#307e88 65%,#ff9c4e);overflow:hidden;height:106px;position:relative}
+.a20cover svg{height:100%;width:100%;position:absolute;inset:0;z-index:-1}
+.a20cover>div{display:flex;flex-direction:column;justify-content:center;padding:0 15px;gap:2px;height:100%;background:linear-gradient(90deg,#042438e3 0%,#0526388f 42%,transparent 70%)}
+.a20cover strong{font:bold 31px/1.17 system-ui;letter-spacing:-.055em;color:#fff7e2}
+.a20cover small,.a20cover span,#read20{font:bold 11px/1.4 monospace;color:#acf9e7;letter-spacing:.1em}
+.a20cover i{display:inline-block;width:19px;height:4px;margin-right:4px;background:#fff3;border-radius:3px;vertical-align:middle}
+.a20cover .lit{background:#ffbc5a}
+.a20row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#arc20 button.a20opt,#body button.a20tease,#res button.after20{color:#edfff7;background:#1a393f;border:1px solid #43726b;display:flex;align-items:flex-start;flex-direction:column;text-align:left;width:100%;gap:3px;padding:11px 13px;margin:0;border-radius:11px;white-space:normal;line-height:1.2}
+#arc20 .a20opt small{color:inherit;font-size:12px;font-weight:500;opacity:.88}
+#arc20 button.hot{background:#9eebd2;color:#082d32;border-color:#bfffe6}
+#arc20 .a20opt:disabled{opacity:.46;cursor:default}
+#arc20 .quiet20{margin:8px 0 0;background:transparent;padding:9px 0;font-size:13px;color:#b7c9c7}
+#body button.a20tease,#res button.after20{margin-bottom:12px;background:linear-gradient(92deg,#174452,#195653);color:#b7f9e6}
+#body button.a20tease{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.a20tease span{font-size:12px;color:#ffd28b}
+#res:has(.after20){max-height:90dvh;overflow:auto}
+@media(max-height:510px){#res:has(.after20){padding:12px 16px;height:max-content}#res:has(.after20) h2{font-size:20px;margin-bottom:4px}#res:has(.after20) td{padding:3px 5px;font-size:13px}#res:has(.after20) table,#res:has(.after20) p{margin:5px 0}#res button.after20{padding:6px 10px;font-size:13px;margin-bottom:5px}}
+.a20dial{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;margin-bottom:8px}
+.a20dial>div{display:flex;gap:2px;align-items:center;opacity:var(--p20)}
+.a20dial i{background:#8bfadd;border-radius:3px;flex:1}
+.a20dial input{width:100%;margin:0;height:36px;grid-area:2/1/3/3;accent-color:#ffbf5c;touch-action:none;cursor:ew-resize;pointer-events:auto}
+#read20{color:#ffd190;font-size:13px;letter-spacing:0}
+@media(max-height:510px){#menu #body:has(#arc20){padding:12px 16px}.a20cover{height:69px}.a20cover strong{font-size:24px}#arc20{font-size:14px}#arc20 h3{font-size:16px;margin:7px 0 2px}#arc20 p{margin-bottom:8px}#arc20 .quiet20{margin:2px 0 0}#arc20 button.a20opt{padding:9px 12px}}
+@media(max-width:500px){.a20cover strong{font-size:23px}.a20cover>div{padding:0 10px}.a20cover{height:86px}.a20cover svg{width:115%;left:-15%}.a20row{grid-template-columns:1fr}#arc20 .a20opt{font-size:14px}.a20dial>div{gap:1px}}
 </style></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
@@ -106,4 +137,4 @@ body:not(.walk) #touch .stick.offCentre18 #centre18{display:flex}
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk19a"></script><div id="fine11" role="alert" hidden></div></body></html>
+<script type="module" src="app.js?v=kk20a"></script><div id="fine11" role="alert" hidden></div></body></html>
