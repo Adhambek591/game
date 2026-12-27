@@ -1,7 +1,7 @@
 // Only public, release-versioned files with bounded decoded sizes. Never
 // intercept navigations, profiles, payments, audio, models or live requests.
 const scope = new URL('/nukus/mobile/', self.location.origin);
-const release = 'kk27a', prefix = 'nukus-rush:mobile:assets:', bucket = prefix + release;
+const release = 'kk27b', prefix = 'nukus-rush:mobile:assets:', bucket = prefix + release;
 const KiB = 1024, limits = new Map([
  ['app.js?v='+release, 5*1024*KiB], ['style.css?v=kk11', 128*KiB]
 ]);
