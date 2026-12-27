@@ -116,7 +116,7 @@ function mobilePacket(room,s,a,raw){
   const others=room.ctx.getWebSockets().map(k=>k.deserializeAttachment()?.public).filter(Boolean);
   let n=cleanText(m.n,16)||'Oyınshı '+a.id;
   if(others.some(p=>p.n===n))n+=' #'+a.id;
-  a.v8=m.v8===true;a.public={id:a.id,pid:a.pid,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
+  a.v8=m.v8===true;a.public={bike21:m.bike21===true,id:a.id,pid:a.pid,n,car:list.has(m.car)?m.car:'gale',col:number(m.col,0,16777215)?m.col|0:0xffffff};
   send({t:'me',id:a.id,n,cfg:{qish:false,vaqt:'oyinchi',bannerlar:[]},s:now});
   for(const p of others)send({t:'in',p});
   room.send(s,{t:'in',p:a.public});save();if(a.ticket)assemble16(room);return;
@@ -139,7 +139,7 @@ function mobilePacket(room,s,a,raw){
     sock.serializeAttachment(other);send({t:'note',m:'Shaǵım qabıl etildi.'});break;
   }
  }else if(m.t==='car'&&list.has(m.car)&&number(m.col,0,16777215)){
-   a.public.car=m.car;a.public.col=m.col|0;room.send(s,{t:'car',...a.public})
+   a.public.bike21=m.bike21===true;a.public.car=m.car;a.public.col=m.col|0;room.send(s,{t:'car',...a.public})
  }
  save();
 }
