@@ -25,6 +25,9 @@ export const metaReady31=env=>connected31(env)&&igId(env.IG_REEL)&&env.IG_ID!==e
 const toMs=t=>Number.isSafeInteger(t)?(t<1e11?t*1000:t):0;
 const recent=(t,now,limit)=>t>now-limit&&t<=now+60000;
 const many=v=>Array.isArray(v)?v:[];
+// One or more plus signs, including a mobile keyboard's full-width sign.
+const plus51=text=>typeof text==='string'&&/^[+＋]+$/.test(text.replace(/\s/g,''));
+const notice51='Directti tekseriń';
 // Meta documents both a single object and an array of Instagram envelopes.
 const entries31=data=>(Array.isArray(data)?data:[data]).flatMap(
  d=>d?.object==='instagram'?many(d.entry):[]);
@@ -58,13 +61,34 @@ export async function acceptMeta(data,store,env,api=fetch){
  const call=async (path,body)=>{
   const r=await api(base+path,{headers:{Authorization:'Bearer '+env.IG_TOKEN,'Content-Type':'application/json'},
    redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(5000),...(body?{method:'POST',body:JSON.stringify(body)}:{})});
-  if(!r.ok)throw Error('Instagram request failed');
   const result=await r.json();
-  if(!result||result.error)throw Error('Instagram request declined');
+  if(!r.ok||!result||result.error){
+   const error=new Error('Instagram request declined');
+   error.declined=r.status>=400&&r.status<500&&Number.isInteger(result?.error?.code);
+   throw error
+  }
   return result
  };
  const say=(recipient,text)=>call(env.IG_ID+'/messages',{recipient,message:{text}});
  const keyFor=async uid=>'ig31:u:'+await hash(env.IG_ID+':'+env.IG_REEL+':'+uid);
+ // Reserve per comment before posting. Never publish a link or echo the visitor.
+ const acknowledge=async (key,commentId)=>{
+  const marker='ig31:u:notice:'+await hash(key+':'+commentId);
+  const reserved=await store.transaction(async db=>{
+   const row=await db.get(key);
+   if(!row?.invited||row.until<=Date.now()||await db.get(marker))return false;
+   await db.put(marker,{until:row.until});
+   await db.put(expiry31(marker,row.until),marker);
+   return true
+  });
+  if(!reserved)return;
+  try{await call(commentId+'/replies',{message:notice51})}
+  catch(error){
+   // A rejected public reply must not prevent the private conversation.
+   if(error.declined)await store.delete(marker);
+   await store.put('meta42:lastReply',{at:Date.now(),field:'reply-failed'})
+  }
+ };
  await sweep31(store,Date.now());
  for(const e of entries){
   if(e?.id!==env.IG_ID)continue;
@@ -74,7 +98,7 @@ export async function acceptMeta(data,store,env,api=fetch){
    if(c?.field!=='comments'||!igId(commentId)||
       (v.id!==undefined&&v.id!==commentId)||(v.comment_id!==undefined&&v.comment_id!==commentId)||
       !igId(uid)||uid===env.IG_ID||v.media?.id!==env.IG_REEL||
-      typeof v.text!=='string'||v.text.trim()!=='+'||!recent(at,now,7*day))continue;
+      v.parent_id!=null||v.hidden||!plus51(v.text)||!recent(at,now,7*day))continue;
    const key=await keyFor(uid),until=at+7*day;
    // Reserve before posting. A retried transaction must never perform network I/O.
    const first=await store.transaction(async db=>{
@@ -83,13 +107,24 @@ export async function acceptMeta(data,store,env,api=fetch){
     await db.put(expiry31(key,until),key);
     return true
    });
-   if(!first)continue;
-   const sent=await say({comment_id:commentId},'Sálem! Nókis Rush oyınına silteme alıw ushın @nukus_city3d betine jazıl hám usı xabarǵa «Baslaw» dep juwap ber.');
+   if(!first){await acknowledge(key,commentId);continue}
+   let sent;
+   try{
+    sent=await say({comment_id:commentId},'Sálem! Nókis Rush oyınına silteme alıw ushın @nukus_city3d betine jazıl hám usı xabarǵa «Baslaw» dep juwap ber.')
+   }catch(error){
+    if(!error.declined)throw error;
+    await store.transaction(async db=>{
+     const row=await db.get(key);
+     if(row?.state==='opening'&&row.until===until){await db.delete(key);await db.delete(expiry31(key,until))}
+    });
+    continue
+   }
    if(sent.recipient_id!==uid||!sent.message_id)continue;
    await store.transaction(async db=>{
     const row=await db.get(key);
-    if(row?.state==='opening'&&row.until===until)await db.put(key,{...row,state:'ready',seen:[]})
-   })
+    if(row?.state==='opening'&&row.until===until)await db.put(key,{...row,state:'ready',invited:true,seen:[]})
+   });
+   await acknowledge(key,commentId)
   }
   for(const m of many(e.messaging)){
    const uid=m?.sender?.id,msg=m?.message,ts=toMs(m?.timestamp),now=Date.now();
@@ -97,6 +132,20 @@ export async function acceptMeta(data,store,env,api=fetch){
       typeof msg?.mid!=='string'||!msg.mid||msg.mid.length>1024||typeof msg.text!=='string'||
       !/^baslaw$/i.test(msg.text.trim())||!recent(ts,now,day))continue;
    const key=await keyFor(uid),event=await hash(msg.mid);
+   // An invitation can also be sent by the studio during rollout. Recover
+   // only an actual recent + on this Reel, never an unrelated incoming DM.
+   if(!await store.get(key)){
+    const page=await call(env.IG_REEL+'/comments?fields=id,from,text,timestamp,hidden,parent_id&limit=50');
+    const source=many(page.data).find(v=>v?.from?.id===uid&&igId(v.id)&&!v.hidden&&v.parent_id==null&&
+     plus51(v.text)&&recent(Date.parse(v.timestamp),now,7*day)&&Date.parse(v.timestamp)<=ts);
+    if(!source)continue;
+    const since=Date.parse(source.timestamp),until=since+7*day;
+    await store.transaction(async db=>{
+     if(await db.get(key))return;
+     await db.put(key,{since,until,state:'ready',seen:[]});
+     await db.put(expiry31(key,until),key)
+    })
+   }
    const held=await store.transaction(async db=>{
     const row=await db.get(key);
     if(!row||row.until<=now||ts<row.since||row.state!=='ready'||row.seen.includes(event)||
@@ -112,12 +161,26 @@ export async function acceptMeta(data,store,env,api=fetch){
      const row=await db.get(key),n=Date.now();
      if(row?.state!=='ready'||row.claim!==event||row.busy<=n||row.until<=n||!recent(ts,n,day))return false;
      // Mark before delivery for at-most-once link attempts, even after network timeouts.
-     if(follows)await db.put(key,{until:row.until,state:'closed'});
+     if(follows)await db.put(key,{...row,state:'sending'});
      return true
     });
-    if(send)await say({id:uid},follows?
-     'Jazılǵanıń ushın raxmet! 🏁 Nókis Rush oyının ashıw https://test.zagara.app/':
-     'Aldın @nukus_city3d betine jazıl. Keyin «Baslaw» dep qayta jaz.')
+    if(send){
+     let declined=false;
+     try{
+      await say({id:uid},follows?
+       'Jazılǵanıń ushın raxmet! 🏁 Nókis Rush oyının ashıw https://test.zagara.app/':
+       'Aldın @nukus_city3d betine jazıl. Keyin «Baslaw» dep qayta jaz.')
+     }catch(error){
+      declined=error.declined===true;
+      if(!declined)throw error
+     }finally{
+      if(follows)await store.transaction(async db=>{
+       const row=await db.get(key);
+       if(row?.state==='sending'&&row.claim===event)
+        await db.put(key,declined?{...row,state:'ready'}:{until:row.until,state:'closed',invited:true})
+      })
+     }
+    }
    }finally{
     await store.transaction(async db=>{
      const row=await db.get(key);
