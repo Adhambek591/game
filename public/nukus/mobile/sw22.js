@@ -1,12 +1,12 @@
 // Only public, release-versioned files with bounded decoded sizes. Never
 // intercept navigations, profiles, payments, audio, models or live requests.
 const scope = new URL('/nukus/mobile/', self.location.origin);
-const release = 'kk22a', prefix = 'nukus-rush:mobile:assets:', bucket = prefix + release;
+const release = 'kk22b', prefix = 'nukus-rush:mobile:assets:', bucket = prefix + release;
 const KiB = 1024, limits = new Map([
  ['app.js?v='+release, 5*1024*KiB], ['style.css?v=kk11', 128*KiB]
 ]);
 for (const [set, count, size] of [['l',16,160],['s',15,640]]) {
- for (let i=0;i<count;i++) limits.set('tex/'+set+i+'.ktx2?v='+release,size*KiB);
+ for (let i=0;i<count;i++) limits.set('tex/'+set+i+'.ktx2?v=kk22a',size*KiB);
 }
 // The complete space of eligible keys, including races between fetches, is
 // bounded to 17 MiB. Never store origin-supplied Vary variants of the same URL.
