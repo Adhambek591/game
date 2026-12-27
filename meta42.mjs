@@ -114,7 +114,9 @@ export async function metaLogin42(req,store,env,api=fetch){
   if(q.get('setup')==='connect')return await begin(req,c,store);
   if(req.method!=='GET')return fail();
   switch(q.get('setup')){
-   case '1':return page(start);
+   // A no-referrer navigation would serialize Origin as null for a form POST.
+   // Keep the exact origin check in begin() and suppress cross-site referrers.
+   case '1':return page(start,200,{'Referrer-Policy':'same-origin'});
    case 'done':return (await resolveMeta42(store,env)).IG_TOKEN?
     page('<p>Studiya hisobi tasdiqlandi. Izohlar va Direct ulandi.</p>'+(env.IG_REEL?'':'<p>Reel belgilanmaguncha xabar yuborilmaydi.</p>')):fail();
    case 'cancel':return fail('Kirish bekor qilindi.');
