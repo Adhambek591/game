@@ -63,9 +63,13 @@ async function begin(req,c,store){
  return redirect('https://www.facebook.com/dialog/oauth?'+query,nonce)
 }
 async function request(api,route,token,form){
- const opts={headers:token?{Authorization:'Bearer '+token}:{},redirect:'error',signal:AbortSignal.timeout(20000),cache:'no-store'};
+ // The published Worker uses compatibility_date 2026-11-01. Fail closed on
+ // redirects without requesting the newer fetch_redirect_error feature.
+ const opts={headers:token?{Authorization:'Bearer '+token}:{},redirect:'manual',signal:AbortSignal.timeout(20000),cache:'no-store'};
  if(form){opts.method='POST';opts.body=new URLSearchParams(form)}
- const res=await api(graph+route,opts),data=await res.json();
+ const res=await api(graph+route,opts);
+ if(res.status>=300&&res.status<400)throw Error();
+ const data=await res.json();
  if(!res.ok||!data||data.error){
   const err=new Error();
   if(Number.isSafeInteger(data?.error?.code))err.metaCode=data.error.code;

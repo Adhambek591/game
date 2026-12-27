@@ -57,7 +57,7 @@ export async function acceptMeta(data,store,env,api=fetch){
  const base='https://graph.facebook.com/'+env.IG_VERSION+'/';
  const call=async (path,body)=>{
   const r=await api(base+path,{headers:{Authorization:'Bearer '+env.IG_TOKEN,'Content-Type':'application/json'},
-   redirect:'error',signal:AbortSignal.timeout(5000),...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+   redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(5000),...(body?{method:'POST',body:JSON.stringify(body)}:{})});
   if(!r.ok)throw Error('Instagram request failed');
   const result=await r.json();
   if(!result||result.error)throw Error('Instagram request declined');
