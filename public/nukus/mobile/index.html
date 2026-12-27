@@ -266,7 +266,69 @@ html.installed22 [data-install22]{display:none!important}
  },{once:true})
 })();
 </script>
-</head><body>
+<style id="garage23">#start #pick23{display:flex;align-items:center;justify-content:center;gap:7px;background:none;padding:6px 3px;font:850 18px/1.14 Onest,system-ui;color:white;min-height:38px;margin:auto}
+#start #pick23 span{color:white;font-size:inherit}
+#start #pick23 svg{color:#80f2d7}
+#start #select9[hidden],#garage23:not([open]),#still23[hidden]{display:none!important}
+#still23{position:fixed;transform:translate(-50%,-50%);height:auto;z-index:3;pointer-events:none}
+#start .cars>div{flex:auto;min-width:0}
+#start #cs{display:block;font-size:12px;line-height:1.18}
+#start .cars #cl,#start .cars #cr{width:40px;min-height:44px;padding:6px 0 10px}
+#start #cols{gap:4px;max-width:100%}
+#start #cols button{width:min(31px,8%);height:auto;aspect-ratio:1}
+#garage23{width:min(920px,95vw);height:fit-content;max-width:none;max-height:92vh;max-height:92dvh;margin:auto;overflow-y:auto;border:1px solid #467478;border-radius:22px;background:#0c1f25;color:#eefeff;padding:0;overscroll-behavior:contain;touch-action:pan-y}
+#garage23::backdrop{background:#030e16b0}
+#garage23 header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 20px;border-bottom:1px solid #ffffff21;background:#10282e}
+#garage23 header button{font-size:26px;width:43px;height:43px;padding:0;background:#ffffff15;color:white;border-radius:50%}
+#garage23 header small{color:#8cf1db;font-size:11px;font-weight:750;letter-spacing:.18em}
+#garage23 h2{font-size:clamp(19px,4vw,25px);margin:1px 0;letter-spacing:-.025em}
+#garage23 article{padding:0 clamp(12px,3vw,20px) 22px}
+#garage23 h3{font-size:15px;margin:16px 0 10px;color:#c1d7dc}
+#garage23 .choose16,#menu .choose16{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(173px,46%),1fr));gap:9px}
+#garage23 .choose16 button,#menu .choose16 button{position:relative;display:flex;flex-direction:column;align-items:start;text-align:left;gap:2px;min-width:0;min-height:0;padding:0 0 11px;margin:0;overflow:hidden;border:1px solid #ffffff18;background:#172f36;color:#fbffff;border-radius:14px;touch-action:manipulation;cursor:pointer}
+#garage23 .choose16 button:is(:focus-visible,:hover),#menu .choose16 button:is(:focus-visible,:hover){border-color:#60c7bf}
+#garage23 .choose16 button[aria-pressed=true],#menu .choose16 button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #6bf1cd;border:1px solid #6bf1cd;background:#134942}
+:is(#garage23,#menu) .choose16 [aria-pressed=true]::after{content:'✓';position:absolute;right:9px;bottom:13px;border-radius:50%;background:#7df2d1;color:#102c30;font-weight:900;font-size:13px;line-height:19px;width:19px;text-align:center}
+:is(#garage23,#menu) .choose16 button img{display:block;box-sizing:border-box;width:100%;height:auto;padding:9px 5px 4px;margin-bottom:6px;object-fit:contain;background:radial-gradient(ellipse at 54% 75%,#86a4a7a6,#22353e 82%);pointer-events:none}
+:is(#garage23,#menu) .choose16 :is(small,strong){margin-left:10px;font-size:14px;line-height:1.24}
+:is(#garage23,#menu) .choose16 small{color:#b3cacf;font-size:12px}
+#start .offer23,#body .offer23{width:100%;min-height:39px;font-size:14px;letter-spacing:.01em;color:#92f5d6;background:#17393d;border:1px solid #3c6d69}
+#start header{flex-shrink:0}
+#start #sf{flex:0 0 auto;min-width:0}
+#start footer{position:static}
+#menu #body:has(.choose16){scrollbar-width:thin}
+#menu #body:has(.choose16) h3{font-size:15px;margin:12px 0}
+#menu #body:has(.choose16) p{margin:5px 0}
+#radio21 #station21{cursor:pointer;border-radius:12px;padding:12px;color:#92f5d6;background:#163d44}
+@media(max-height:510px) and (orientation:landscape){
+ #menu #body:has(.choose16){padding:12px 16px}
+ #menu #body:has(.choose16) h2{font-size:19px;margin-bottom:5px;line-height:34px}
+ #menu #body:has(.choose16) h3{margin:6px 0;font-size:13px}
+ #menu #body:has(.choose16) p{font-size:12px;line-height:1.18}
+ #menu #body .choose16{grid-template-columns:repeat(auto-fill,minmax(min(148px,46%),1fr))}
+ #menu #body .choose16 img{max-height:90px;margin-bottom:2px}
+ #menu #body .choose16 button{padding-bottom:6px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:980px), (min-aspect-ratio:1/1) and (max-height:690px){
+ #start{inset:50% auto auto max(2vw,var(--l));transform:translateY(-50%);width:min(365px,43vw);max-height:94vh;max-height:94dvh;flex-direction:column;align-items:stretch;gap:9px}
+ #start #sf{order:-1;padding:11px;gap:8px}#start #sf input{min-height:37px;padding:6px 9px}
+ #start h1{font-size:36px}#start #go{padding:10px;font-size:17px}
+ #start #pick23{font-size:15px;min-height:30px}#start #cs{font-size:11px}
+}
+@media(max-aspect-ratio:1/1){
+ #start{width:min(450px,94vw);left:50%;top:auto;bottom:max(10px,var(--b));transform:translateX(-50%);flex-direction:column;align-items:stretch;max-height:55vh;max-height:55dvh;gap:10px}
+ #start #sf{order:-1;gap:11px;padding:15px}#start #sf label{gap:3px}
+ #start h1{font-size:34px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #start #sf label{display:flex;align-items:center;font-size:11px;white-space:nowrap}
+ #start #sf input{width:100%;min-width:0}
+ #start #cols button{max-width:24px}
+ #start .cars #cl,#start .cars #cr{width:32px}#start #sf #go{min-height:42px}
+ #start #sf .actions22 :is(button,a){min-height:36px!important;padding:4px;font-size:12px}
+ #start #sf{gap:7px}
+}
+</style></head><body>
 <canvas id="gl" aria-label="Nókis qalası"></canvas>
 <div id="fade"></div>
 <div id="hud" hidden>
@@ -318,7 +380,7 @@ html.installed22 [data-install22]{display:none!important}
 <section id="menu" class="panel" hidden><nav></nav><div id="body"></div></section>
 <section id="bigmap" class="panel" hidden><canvas id="bm"></canvas><div id="pick"></div><div class="mb"><button id="mz1" aria-label="Úlkeytiw">+</button><button id="mz0" aria-label="Kishireytiw">−</button><button id="mc">Jabıw</button></div><small>© OpenStreetMap contributors. Báygi jolın tańlań. Belgi qoyıw ushın kartanı basıń.</small></section>
 <section id="res" class="panel" hidden></section>
-<script type="module" src="app.js?v=kk22b"></script><div id="fine11" role="alert" hidden></div><dialog id="how22" aria-labelledby="howTitle22"><article>
+<script type="module" src="app.js?v=kk23a"></script><div id="fine11" role="alert" hidden></div><dialog id="how22" aria-labelledby="howTitle22"><article>
 <header><img width="52" height="52" alt="" src="nr22-180.png"><div><h2 id="howTitle22">Oyındı ornatıw</h2><small>NÓKIS RUSH</small></div></header>
 <ol></ol><p>Oyın biypul. Oynaw ushın internet kerek.</p>
 <button type="button">Túsinikli</button></article></dialog></body></html>

@@ -1,6 +1,7 @@
 // Contract for a merchant's verified receipt adapter. This is not a Taps API.
 // Never accept a browser redirect, a screenshot or a typed receipt as settlement.
 import {signed,session16,getSid} from './accounts9.mjs';
+import {publicAds23} from './ads23.mjs';
 const price=29000; // Only for outstanding legacy orders.
 const result=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
 // Compatibility with the shared worker. Joining a room never requires payment.
@@ -40,11 +41,11 @@ export async function pass16(req,store,env){
  if(req.headers.get('Origin')!==url.origin)return result({},403);
  const auth=await session16(store,getSid(req));
  const id=auth?.u?.id;
- if(!/^[A-F0-9]{10}$/.test(id||''))return result({mode:'donate',guest:true,adFree:false});
+ if(!/^[A-F0-9]{10}$/.test(id||''))return result({mode:'donate',guest:true,adFree:false,...await publicAds23(store)});
  // Taps link donations have no callback. Staff may add public profile IDs to
  // this server-side list after checking completed donations. Never trust a
  // submitted profile ID, screenshot, link click or return URL as payment.
  const approved=String(env.NR_ADFREE_IDS||'').split(',').some(s=>s.trim().toUpperCase()===id);
  const adFree=approved||(await license16(store,id)).paid;
- return result({mode:'donate',id,adFree})
+ return result({mode:'donate',id,adFree,...(adFree?{boards:[],spots:[]}:await publicAds23(store))})
 }

@@ -1,4 +1,6 @@
 import {pass16,enabled16,license16} from './pass16.mjs';
+import {ads23} from './ads23.mjs';
+import {payme23} from './payme23.mjs';
 import {open16,offline16,packet16,admit16,assemble16,changed16,relay16,voicePair16,abortRoom16} from './social16.mjs';
 import {profile,session16,getSid} from './accounts9.mjs';
 import {duel,chat,same} from './duels.mjs';
@@ -19,7 +21,7 @@ export default {
     u.pathname='/';return env.ASSETS.fetch(new Request(u,req));
    }
   }
-  if(['/nukus/mobile/api/profile','/nukus/mobile/api/friends','/nukus/mobile/api/instagram','/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
+  if(['/nukus/mobile/api/profile','/nukus/mobile/api/friends','/nukus/mobile/api/instagram','/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16','/nukus/mobile/api/ads23','/nukus/mobile/api/payme23'].includes(u.pathname))return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('profiles9')).fetch(req);
   const mobile=u.pathname==='/nukus/mobile/ws';if(!mobile&&u.pathname!=='/nukus/live')return env.ASSETS.fetch(req);
   if(req.headers.get('Origin')!==u.origin)return new Response('Origin',{status:403});
   if(req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket only',{status:426});
@@ -51,6 +53,8 @@ export class NukusPlaza extends DurableObject {
  async fetch(req){
   const url=new URL(req.url),mobile=url.pathname==='/nukus/mobile/ws',group=mobile&&url.searchParams.get('room');
   if(['/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(url.pathname))return pass16(req,this.ctx.storage,this.env);
+  if(url.pathname==='/nukus/mobile/api/ads23')return ads23(req,this.ctx.storage,this.env);
+  if(url.pathname==='/nukus/mobile/api/payme23')return payme23(req,this.ctx.storage,this.env);
   if(url.pathname==='/nukus/mobile/api/friends'){
    if(req.method!=='GET'||req.headers.get('Origin')!==url.origin||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response(null,{status:403});
    const login=await session16(this.ctx.storage,getSid(req));
