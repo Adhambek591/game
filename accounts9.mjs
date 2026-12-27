@@ -1,4 +1,5 @@
 // Optional browser profiles. Instagram distributes the public link only.
+import {resolveMeta42,metaLogin42} from './meta42.mjs';
 const rand=()=>crypto.randomUUID().replaceAll('-','');
 const enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -13,16 +14,29 @@ export async function signed(raw,header,secret){
  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
  return crypto.subtle.verify('HMAC',key,Uint8Array.from(header.slice(7).match(/../g),v=>parseInt(v,16)),typeof raw==='string'?enc.encode(raw):raw)
 }
-// Meta Instagram Login. The callback may be verified before publishing a Reel.
-// No POST processing until one numeric media ID and all credentials are set.
+// Unified Login. A signed webhook can confirm delivery before the Reel goes live.
+// Sending requires one specific numeric media ID.
 const igId=id=>typeof id==='string'&&/^[1-9]\d{0,23}$/.test(id);
 const verifyReady=env=>typeof env.IG_VERIFY==='string'&&/^\S{16,256}$/.test(env.IG_VERIFY);
-export const metaReady31=env=>verifyReady(env)&&igId(env.IG_ID)&&igId(env.IG_REEL)&&
- env.IG_ID!==env.IG_REEL&&/^v\d{2,3}\.0$/.test(env.IG_VERSION||'')&&
- [env.IG_SECRET,env.IG_TOKEN].every(s=>typeof s==='string'&&/^\S{16,4096}$/.test(s));
+const credential31=s=>typeof s==='string'&&/^\S{16,4096}$/.test(s);
+const connected31=env=>verifyReady(env)&&credential31(env.IG_SECRET)&&typeof env.IG_TOKEN==='string'&&/^[!-~]{16,}$/.test(env.IG_TOKEN)&&
+ igId(env.IG_ID)&&/^v\d{2,3}\.0$/.test(env.IG_VERSION||'');
+export const metaReady31=env=>connected31(env)&&igId(env.IG_REEL)&&env.IG_ID!==env.IG_REEL;
 const toMs=t=>Number.isSafeInteger(t)?(t<1e11?t*1000:t):0;
 const recent=(t,now,limit)=>t>now-limit&&t<=now+60000;
 const many=v=>Array.isArray(v)?v:[];
+// Meta documents both a single object and an array of Instagram envelopes.
+const entries31=data=>(Array.isArray(data)?data:[data]).flatMap(
+ d=>d?.object==='instagram'?many(d.entry):[]);
+function field31(entries){
+ for(const e of entries){
+  for(const c of many(e?.changes)){
+   if(c?.field==='comments'||c?.field==='messages')return c.field;
+  }
+  if(many(e?.messaging).length)return 'messages';
+ }
+ return 'other'
+}
 const expiry31=(key,until)=>'ig31:x:'+String(until).padStart(15,'0')+':'+key;
 // One short-lived state per Reel/commenter, no raw IDs or DM text. Expiry
 // is enforced on every lookup. Sweep old pairs gradually on signed deliveries.
@@ -37,8 +51,10 @@ async function sweep31(store,now){
  })
 }
 export async function acceptMeta(data,store,env,api=fetch){
- if(!metaReady31(env)||data?.object!=='instagram'||!Array.isArray(data.entry))return;
- const base='https://graph.instagram.com/'+env.IG_VERSION+'/';
+ if(!metaReady31(env))return;
+ const entries=entries31(data);
+ if(!entries.length)return;
+ const base='https://graph.facebook.com/'+env.IG_VERSION+'/';
  const call=async (path,body)=>{
   const r=await api(base+path,{headers:{Authorization:'Bearer '+env.IG_TOKEN,'Content-Type':'application/json'},
    redirect:'error',signal:AbortSignal.timeout(5000),...(body?{method:'POST',body:JSON.stringify(body)}:{})});
@@ -50,11 +66,14 @@ export async function acceptMeta(data,store,env,api=fetch){
  const say=(recipient,text)=>call(env.IG_ID+'/messages',{recipient,message:{text}});
  const keyFor=async uid=>'ig31:u:'+await hash(env.IG_ID+':'+env.IG_REEL+':'+uid);
  await sweep31(store,Date.now());
- for(const e of data.entry){
+ for(const e of entries){
   if(e?.id!==env.IG_ID)continue;
   for(const c of many(e.changes)){
    const v=c?.value,uid=v?.from?.id,now=Date.now(),at=toMs(e.time);
-   if(c?.field!=='comments'||!igId(v?.id)||!igId(uid)||uid===env.IG_ID||v.media?.id!==env.IG_REEL||
+   const commentId=v?.comment_id??v?.id;
+   if(c?.field!=='comments'||!igId(commentId)||
+      (v.id!==undefined&&v.id!==commentId)||(v.comment_id!==undefined&&v.comment_id!==commentId)||
+      !igId(uid)||uid===env.IG_ID||v.media?.id!==env.IG_REEL||
       typeof v.text!=='string'||v.text.trim()!=='+'||!recent(at,now,7*day))continue;
    const key=await keyFor(uid),until=at+7*day;
    // Reserve before posting. A retried transaction must never perform network I/O.
@@ -65,7 +84,7 @@ export async function acceptMeta(data,store,env,api=fetch){
     return true
    });
    if(!first)continue;
-   const sent=await say({comment_id:v.id},'Sálem! Nókis Rush oyınına silteme alıw ushın @nukus_city3d betine jazıl hám usı xabarǵa «Baslaw» dep juwap ber.');
+   const sent=await say({comment_id:commentId},'Sálem! Nókis Rush oyınına silteme alıw ushın @nukus_city3d betine jazıl hám usı xabarǵa «Baslaw» dep juwap ber.');
    if(sent.recipient_id!==uid||!sent.message_id)continue;
    await store.transaction(async db=>{
     const row=await db.get(key);
@@ -117,7 +136,7 @@ async function instagram31(req,store,env,u){
    answer(200,challenge):answer(403)
  }
  if(req.method!=='POST')return answer(405);
- if(!metaReady31(env))return answer(503);
+ if(!credential31(env.IG_SECRET))return answer(503);
  const limit=262144;
  if(Number(req.headers.get('Content-Length'))>limit)return answer(413);
  if(!req.body)return answer(400);
@@ -133,13 +152,25 @@ async function instagram31(req,store,env,u){
   if(!await signed(raw,req.headers.get('X-Hub-Signature-256'),env.IG_SECRET))return answer(403);
   data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))
  }catch{return answer(400)}
- try{await acceptMeta(data,store,env);return answer(200,'OK')}
+ try{
+  env=await resolveMeta42(store,env);
+  if(!connected31(env))return answer(503);
+  const dry=env.IG_REEL==null||env.IG_REEL==='';
+  if(!dry&&!metaReady31(env))return answer(503);
+  const entries=entries31(data);
+  if(entries.length)await store.put('meta42:last',{at:Date.now(),field:field31(entries)});
+  if(!dry)await acceptMeta(data,store,env);
+  return answer(200,'OK')
+ }
  catch{return answer(503)}
 }
 export async function profile(req,store,env,clean,notify){
  const u=new URL(req.url),now=Date.now();
  const json=(v,c)=>Response.json(v,{headers:{'Cache-Control':'no-store',...(c?{'Set-Cookie':c}:{})}});
- if(u.pathname.endsWith('/instagram'))return instagram31(req,store,env,u)
+ if(u.pathname.endsWith('/instagram')){
+  if(['setup','code','error','state'].some(k=>u.searchParams.has(k)))return metaLogin42(req,store,env);
+  return instagram31(req,store,env,u)
+ }
  if(req.method!=='POST'||req.headers.get('Origin')!==u.origin||!req.headers.get('Content-Type')?.startsWith('application/json'))return new Response(null,{status:403});
  const raw=await req.text();if(raw.length>750)return new Response(null,{status:413});
  let m;try{m=JSON.parse(raw)}catch{}if(!m||typeof m.op!=='string')return new Response(null,{status:400});
