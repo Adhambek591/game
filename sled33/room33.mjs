@@ -1,7 +1,14 @@
 // Shared by the isolated sled Durable Object and the local WebSocket server.
 import { races33 } from './raceSites33.js'
+import {fire34,gate34,tick34,state34} from './actions34.mjs'
 
 const COUNTDOWN = 15_000, RESULTS = 15_000, LIMIT = 10 * 60_000
+const INVITE=20_000,LOAD_GRACE=60_000,FINAL=5_000
+function grid(site,slot) {
+  const [[x,z],[x2,z2]]=site.points, a=Math.atan2(x2-x,z-z2)
+  const side=slot%2?1.06:-1.06, back=Math.floor((slot%16)/2)*2.28
+  return [x+side*Math.cos(a)-back*Math.sin(a),z+side*Math.sin(a)+back*Math.cos(a),a]
+}
 const distance = (p,[x,z]) => Math.hypot(p[0]-x,p[2]-z)
 const key = name => name.toLowerCase()
 const wirePose = u => [u.id,...u.pose]
@@ -49,6 +56,7 @@ export class Room33 {
     this.changed=new Set()
     this.heats=new Map()
     this.serial=0
+    this.sequence=0
     this.lastRaces=0
     this.dirty=false
     this.timer=null
@@ -139,32 +147,65 @@ export class Room33 {
       this.send(u,{t:'pong',c:m.c,s:now})
     } else if(m?.t==='p' && validPose(m.p)) {
       u.seen=u.lastPose=now
-      if(u.heat) this.move(u,m.p,now)
+      if(u.heat&&u.heat.entries.get(u)?.ready) this.move(u,m.p,now)
       if(!u.pose || u.pose.some((v,i)=>v!==m.p[i])) {
         u.pose=m.p
         this.changed.add(u)
       }
+    } else if(m?.t==='reserve') {
+      this.join(u,m.race,now,true,m.token)
+    } else if(m?.t==='ready') {
+      const h=u.heat,e=h?.entries.get(u)
+      if(!e||e.ready||m.token!==h.token)return
+      if(!u.pose||now-u.lastPose>5000||distance(u.pose,e.grid)>1.7){
+        this.leave(u);return this.error(u,'position')
+      }
+      e.ready=true;this.dirty=true
+      this.send(u,{t:'gear',...state34(h,u)})
+      this.schedule(h,now,true)
+    } else if(m?.t==='fire'){
+      if(u.heat?.entries.get(u)?.ready&&(m.kind==='snow'||m.kind==='rope'))fire34(this,u,m.kind,now)
     } else if(m?.t==='join') {
       this.join(u,m.race,now)
     } else if(m?.t==='leave') this.leave(u)
   }
   error(u,reason) {this.send(u,{t:'error',reason})}
-  join(u,id,now) {
+  schedule(h,now,becameReady=false) {
+    if(!h.invite||h.launched)return
+    const waiting=Array.from(h.entries.values()).some(e=>!e.ready)
+    const allJoined=!waiting&&h.entries.size>1&&h.entries.size===this.names.size
+    if(allJoined) h.invite=Math.min(h.invite,now+FINAL)
+    const start=waiting||becameReady?Math.max(h.invite,now+FINAL):h.start
+    if(h.start!==start){
+      h.start=start;h.end=start+LIMIT
+      for(const e of h.entries.values())e.at=start
+    }
+    if(!waiting&&now>=h.start)h.launched=true
+  }
+  join(u,id,now,reserve=false,token=null) {
     const site=this.sites.get(id)
     if(!site) return this.error(u,'invalid')
     let h=this.heats.get(id)
     if(u.heat===h && h) return
-    if(u.heat || (h && now>=h.start) || now-u.lastJoin<500) return this.error(u,'busy')
-    if(!u.pose || now-u.lastPose>5000 || distance(u.pose,site.points[0])>9)
+    if(token!=null && token!==h?.token)return this.error(u,'expired')
+    if(u.heat || (h && now>=(h.invite||h.start)) || now-u.lastJoin<500) return this.error(u,'busy')
+    if(!reserve&&(!u.pose || now-u.lastPose>5000 || distance(u.pose,site.points[0])>9))
       return this.error(u,'position')
     if(!h) {
-      h={site,start:now+COUNTDOWN,entries:new Map(),results:[],active:0,end:now+COUNTDOWN+LIMIT}
+      const start=now+(reserve?INVITE:COUNTDOWN)
+      h={site,start,invite:reserve?start:0,token:now+'-'+(++this.sequence),entries:new Map(),results:[],active:0,end:start+LIMIT}
       this.heats.set(id,h)
     }
+    if(reserve&&!h.invite)h.invite=h.start
     u.lastJoin=now
     u.heat=h
     h.active++
-    h.entries.set(u,{next:1,time:0,at:h.start,credit:5})
+    let slot=0
+    const used=new Set(Array.from(h.entries.values(),e=>e.slot))
+    while(used.has(slot))slot++
+    const e={next:1,time:0,at:h.start,credit:5,ready:!reserve,slot,grid:grid(site,slot),until:now+LOAD_GRACE}
+    h.entries.set(u,e)
+    if(reserve)this.send(u,{t:'reserved',race:id,token:h.token,grid:e.grid})
     this.dirty=true
   }
   leave(u) {
@@ -182,7 +223,7 @@ export class Room33 {
     if(entry.time || now>=h.end) return
     const disqualify=()=>{this.leave(u);this.error(u,'position')}
     if(now<h.start) {
-      if(distance(p,points[0])>10) disqualify()
+      if(distance(p,h.invite?entry.grid:points[0])>(h.invite?2:10)) disqualify()
       return
     }
     // Keep up to 0.8 s of server time for packets delivered in a burst.
@@ -193,6 +234,7 @@ export class Room33 {
     entry.credit=Math.min(41.6,left)
     entry.at=now
     if(!crossed(u.pose,p,points[entry.next],width)) return
+    gate34(this,u,entry.next,now)
     entry.next++
     if(entry.next===points.length) {
       entry.time=Math.max(1,now-h.start)
@@ -209,10 +251,12 @@ export class Room33 {
       const ranked=[]
       for(const [u,e] of h.entries) if(!e.time) ranked.push({
         row:[u.id,u.name,e.next,e.time],
-        next:e.next,dist:distance(u.pose,h.site.points[e.next])
+        next:e.next,dist:e.ready?distance(u.pose,h.site.points[e.next]):Infinity
       })
       ranked.sort((a,b)=>b.next-a.next || a.dist-b.dist)
-      races.push({id:h.site.id,start:h.start,rows:h.results.concat(ranked.map(r=>r.row))})
+      const pending=Array.from(h.entries,([u,e])=>e.ready?null:u.id).filter(Boolean)
+      races.push({id:h.site.id,start:h.start,invite:h.invite||h.start,token:h.token,
+        host:h.entries.keys().next().value?.name,pending,rows:h.results.concat(ranked.map(r=>r.row))})
     }
     return {t:'races',races}
   }
@@ -220,7 +264,11 @@ export class Room33 {
     const now=this.now()
     for(const u of this.users) {
       if(u.broken || u.socket.readyState!==1 || now-u.seen>(u.name?25000:8000)) this.drop(u,1001)
+      const e=u.heat?.entries.get(u)
+      if(e&&!e.ready&&now>=e.until){this.leave(u);this.error(u,'loading')}
     }
+    for(const h of this.heats.values())this.schedule(h,now)
+    tick34(this,now)
     for(const [id,h] of this.heats) if(now>=h.end) {
       for(const u of h.entries.keys()) u.heat=null
       this.heats.delete(id)
