@@ -63,14 +63,61 @@ h1{position:absolute;top:48px;font-size:min(12.8vw,8vh);line-height:1}h1 span{di
 #label{display:none}#jump{top:10%}#buttons button,#links button{width:39px;min-height:39px}body.touch #readout{top:calc(var(--t) + 46px)}body.touch #mini{width:90px;height:90px}
 }
 @media(max-height:650px) and (orientation:portrait){#page{gap:7px}#hint,#record{display:none}#choices button{padding:9px}}
+#nick{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--dark);border:1px solid #a9dffd4f;border-radius:14px;color:var(--ice);min-height:46px}
+#nick input{outline:none;background:none;border:0;min-width:0;width:100%;font:650 16px Onest,Arial,sans-serif;color:white;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#nick input::placeholder{color:#e6f6fbc9}#nick:focus-within{border-color:var(--ice)}
+#nick small{white-space:nowrap;font-size:11px}
+#tags33{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#tags33 span{position:absolute;top:0;left:0;white-space:nowrap;max-width:136px;overflow:hidden;text-overflow:ellipsis;border:1px solid #adf7ff9c;color:#fff;background:#071e33dc;border-radius:16px;font-size:12px;line-height:20px;padding:0 9px;box-shadow:0 1px 5px #00192b55}
+#total33{position:absolute;top:calc(var(--t) + 170px);right:var(--r);padding:5px 11px;min-height:30px;font-size:12px;border-radius:22px;white-space:nowrap}
+#total33::before{content:'';background:#5fffcc;display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%}
+#total33.offline::before{background:var(--sun)}
+#race33{display:flex;align-items:center;gap:7px;background:var(--ice);color:#08223d;font-weight:850;white-space:nowrap}
+#race33 svg{width:19px}
+#list33{display:grid;place-items:center;background:#0313228c;z-index:9;touch-action:pan-y}
+#sheet33{position:relative;background:linear-gradient(150deg,#123956,#06192b);max-height:calc(100dvh - var(--t) - var(--b));width:min(480px,94vw);border:1px solid #9decff44;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;padding:20px;touch-action:pan-y}
+#sheet33 h2{margin:3px 0 9px;font-size:27px;font-weight:900;letter-spacing:-.05em}
+#x33{position:absolute;right:13px;top:12px;border-radius:50%;width:44px;padding:0;font-size:22px}
+#roster33,#helper33{font-size:13px;line-height:1.5;color:var(--ice);margin:3px 0 10px;overflow-wrap:anywhere}
+#roster33{color:#d4e8f4;max-height:66px;overflow:auto;white-space:pre-line}
+#paths33{display:grid;gap:7px}
+#paths33 button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:5px;background:#effdff0f;padding:12px;touch-action:pan-y}
+#paths33 button:disabled{cursor:default}#paths33 small{color:#d1ecf8;font-size:12px;display:block;margin-top:3px}
+#paths33 strong{font-size:13px;background:var(--ice);color:var(--ink);border-radius:22px;padding:8px 12px;white-space:nowrap}#paths33 .joining strong{background:var(--sun)}#paths33 .current{border-color:var(--sun)}
+#board33{display:flex;flex-direction:column;align-items:center;position:absolute;top:var(--t);left:50%;transform:translateX(-50%);font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums;gap:4px;max-width:44vw}
+#board33 div{background:var(--dark);padding:7px 13px;border-radius:12px;font-size:15px}
+#board33 b{background:#041d32eb;color:var(--ice);padding:6px 11px;border-radius:24px;font-size:13px}#board33 i{display:inline-block;font-size:18px;line-height:1;font-style:normal;margin-right:6px}
+#rank33{position:absolute;bottom:calc(var(--b) + 12px);right:var(--r);border-radius:12px;background:var(--dark);font-size:13px;line-height:1.65;padding:9px 13px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+#result33{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);min-width:220px;text-align:center;background:#09223df5;border:1px solid #bde5ff4d;border-radius:20px;padding:18px;z-index:5;pointer-events:auto}
+#result33 strong{display:block;color:var(--sun);font-size:27px;letter-spacing:-.03em}
+#result33 pre{margin:10px auto 15px;text-align:left;font:600 14px/1.6 Onest,Arial;white-space:pre-wrap;max-height:20vh;overflow-y:auto;touch-action:pan-y}
+#result33 button{background:var(--ice);color:var(--ink);width:100%}
+#quit33{width:100%;margin-top:9px;color:#ffdbad;border-color:#ffa95888}
+#hud.racing #label,#hud.racing #jump{display:none}
+body.touch #total33{top:calc(var(--t) + 118px)}body.touch #rank33{bottom:calc(var(--b) + 103px)}
+@media(orientation:portrait){
+ #board33{top:calc(var(--t) + 156px);max-width:90vw}
+ #rank33,body.touch #rank33{bottom:calc(var(--b) + 97px);left:var(--l);right:auto;font-size:11px;max-width:190px;padding:6px 9px}
+ #page{gap:9px}#nick{min-height:43px}
+ #race33{font-size:12px;padding-inline:10px;gap:4px}
+}
+@media(max-width:380px) and (orientation:portrait){#buttons{gap:4px}#buttons .icon{width:39px}#race33{padding-inline:8px}#race33 svg{display:none}body.touch #mini{width:84px;height:84px}body.touch #total33{top:calc(var(--t) + 92px)}}
+@media(max-height:550px) and (orientation:landscape){
+ #nick{min-height:36px}#page{gap:5px}#hint,#rank33{display:none}#board33{top:calc(var(--t) + 3px);left:57%}#board33 div,#board33 b{font-size:12px;padding:5px 9px}#race33{font-size:12px;padding-inline:8px}#race33 svg{display:none}body.touch #total33{top:calc(var(--t) + 97px)}#result33{top:48%}
+}
+@media(orientation:landscape) and (min-height:551px){#page{gap:clamp(10px,2.35vh,25px)}}
+@media(orientation:portrait) and (max-height:690px){#hint{display:none}}
+#page:focus-within:has(#alias:focus) h1,#page:focus-within:has(#alias:focus) .brand{visibility:hidden}
 </style></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="flake" viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></symbol></svg>
 <canvas id="gl"></canvas>
+<div id="tags33"></div>
 <div class="full" id="loader"><div class="brand"><svg viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>NÓKIS RUSH</div><div id="rail"><i style="transform:scaleX(.02)"></i></div><div id="status" role="status">Qala júklenbekte</div><button id="retry" hidden>Qayta júklew</button></div>
 <section class="full" id="home" hidden><div id="page">
 <div class="brand"><svg viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>NÓKIS RUSH</div>
 <h1>Muzlı<span>Nókis</span></h1>
+<label id="nick"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><input spellcheck="false" type="text" id="alias" placeholder="Laqabıńız" aria-label="Laqabıńız" maxlength="16" autocomplete="off" enterkeyhint="done"><small>Hámme kóredi</small></label>
 <div id="choices"><button id="santa" aria-pressed="true">Ayaz ata shanası<small>Kúshli hám tez</small></button><button id="plain" aria-pressed="false">Ápiwayı shana<small>Jeńil hám shaqqan</small></button></div>
 <button id="go"><span>Baslaw</span><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
 <div id="hint">W A S D · Basqarıw &nbsp; / &nbsp; Shift · Tezletiw &nbsp; / &nbsp; R · Qaytıw</div>
@@ -84,7 +131,12 @@ h1{position:absolute;top:48px;font-size:min(12.8vw,8vh);line-height:1}h1 span{di
 <button class="icon" id="pause" aria-label="Menyu" title="Menyu · Esc"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
 <button class="icon" id="reset" aria-label="Tramplinge qaytıw" title="Tramplinge qaytıw · R"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
 <button class="icon" id="camera" aria-label="Kamera" title="Kamera · C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="race33" title="Báygi · B"><svg viewBox="0 0 24 24"><path d="M4 22V3h16v12H4"/><path fill="currentColor" stroke="none" d="M4 3h5v6H4zm10 0h6v6h-6zM9 9h5v6H9z"/></svg>Báygi</button>
 </div>
+<button id="total33" class="offline">···</button>
+<div id="board33" hidden><div></div><b><i>↑</i><span></span></b></div>
+<div id="rank33" hidden></div>
+<div id="result33" hidden><strong></strong><pre></pre><button>Jabıw</button></div>
 <div id="label"></div><div id="jump" hidden><span></span><small></small></div>
 <div id="readout"><b id="km">0</b><small>km/saat</small><div id="gauge"><i></i></div><span id="distance"></span></div>
 <div id="radar"><button id="map" title="Karta · M" aria-label="Karta"><canvas id="mini"></canvas></button></div>
@@ -93,5 +145,8 @@ h1{position:absolute;top:48px;font-size:min(12.8vw,8vh);line-height:1}h1 span{di
 <div id="atlas" class="full" hidden><canvas id="bm"></canvas><div id="zoom"><button id="close" aria-label="Jabıw">×</button><button id="plus">+</button><button id="minus">−</button><button id="first" style="font-size:14px">Start</button><button id="channel" style="font-size:14px">Dóstlıq</button></div>
 <div style="position:absolute;pointer-events:none;left:50%;bottom:var(--b);transform:translateX(-50%);background:var(--dark);border-radius:24px;white-space:nowrap;padding:10px 18px"><span style="color:var(--sun)">●</span> Tramplindi tańlań</div></div>
 <div id="credit"><a href="https://www.openstreetmap.org/copyright" style="color:inherit" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="licenses.txt" style="color:inherit" target="_blank" rel="noopener">Licenses</a></div>
-<script type="module" src="/mobile/chana-cf41a8d46a.js"></script>
+<section class="full" id="list33" hidden><div id="sheet33"><button id="x33" aria-label="Jabıw">×</button><h2>Shana báygisi</h2>
+<div id="helper33">Qosılmaqta…</div><div id="paths33"></div><button id="quit33" hidden>Báygiden shıǵıw</button>
+<h3 id="net33">Onlayn</h3><div id="roster33"></div></div></section>
+<script type="module" src="/mobile/chana-33129500e0.js"></script>
 </body></html>

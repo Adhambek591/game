@@ -1,3 +1,4 @@
+import {openSled33} from './sled33/room33.mjs';
 import {admin31,openVisitor31,visitorPulse31} from './admin31.mjs';
 import {pass16,enabled16,license16} from './pass16.mjs';
 import {ads23} from './ads23.mjs';
@@ -10,6 +11,7 @@ import { DurableObject } from 'cloudflare:workers';
 export default {
  async fetch(req,env){
   const u=new URL(req.url);
+  if(u.pathname==='/nukus/mobile/api/sled33')return env.NUKUS_PLAZA.get(env.NUKUS_PLAZA.idFromName('nukus-sled-v1')).fetch(req);
   if(req.method==='GET'||req.method==='HEAD'){
    if(u.pathname==='/'){
     u.pathname='/nukus/mobile/';
@@ -53,6 +55,7 @@ export class NukusPlaza extends DurableObject {
  async abort16(key,msg){abortRoom16(this,key,msg)}
  async fetch(req){
   const url=new URL(req.url),mobile=url.pathname==='/nukus/mobile/ws',group=mobile&&url.searchParams.get('room');
+  if(url.pathname==='/nukus/mobile/api/sled33')return openSled33(req,this);
   if(['/nukus/mobile/api/pass16','/nukus/mobile/api/receipt16'].includes(url.pathname))return pass16(req,this.ctx.storage,this.env);
   if(url.pathname==='/nukus/mobile/api/admin31')return admin31(req,this.ctx,this.env);
   if(url.pathname==='/nukus/mobile/api/visitor31')return openVisitor31(req,this.ctx);
