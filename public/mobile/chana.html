@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="kaa"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c253e"><meta name="robots" content="noindex,nofollow">
+<base href="/nukus/mobile/"><title>Muzlı Nókis · Nókis Rush</title>
+<link rel="icon" type="image/png" href="nr22-192.png">
+<style>
+@font-face{font-family:Onest;src:url(fonts/onest-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Onest;src:url(fonts/onest-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--ice:#9decff;--ink:#09223d;--sun:#ffb549;--dark:#071c32db;--l:max(env(safe-area-inset-left),18px);--r:max(env(safe-area-inset-right),18px);--b:max(env(safe-area-inset-bottom),18px);--t:max(env(safe-area-inset-top),18px);color:#fff;background:#09223d;font:600 15px Onest,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}html,body,#gl,.full{margin:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none}
+#gl{display:block}button{color:inherit;background:var(--dark);border:1px solid #bfeaff40;cursor:pointer;border-radius:14px;min-height:44px;padding:10px 15px;font:inherit;touch-action:manipulation;transition:background .15s,transform .15s}
+button:focus-visible{outline:3px solid white;outline-offset:3px}button:active,.held{transform:scale(.96);background:#286181}button:disabled{opacity:.55;cursor:wait}
+svg{width:22px;height:22px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none;vertical-align:middle}
+#home{background:linear-gradient(90deg,#02152afc,#061c33e8 19%,#06203b94 36%,transparent 62%),linear-gradient(0deg,#061c3344,transparent 30%)}
+#page{display:flex;flex-direction:column;justify-content:center;width:min(36vw,416px);height:100%;margin-left:max(var(--l),6vw);gap:clamp(14px,3vh,34px)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.16em;font-size:13px;font-weight:850}.brand svg{color:var(--ice);width:28px;height:28px}
+h1{margin:0 0 0 -.055em;font-weight:930;letter-spacing:-.068em;font-size:clamp(62px,7.8vw,126px);line-height:.91;transform:skew(-7deg);padding-left:.04em}h1 span{display:block;color:var(--ice)}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#choices button{text-align:left;display:grid;gap:4px;padding:15px;font-size:clamp(13px,1.18vw,18px);background:#0d2842bb}
+#choices small{display:block;font-size:12px;font-weight:550;opacity:.8}#choices [aria-pressed=true]{background:#e3faff;color:var(--ink);border-color:white}
+#go,#retry{background:var(--sun);color:#291c08;border:0;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:850;height:58px;padding-inline:22px}
+#hint{font-size:13px;line-height:1.7;color:#e0f3ff;font-weight:520}
+#record{position:absolute;right:var(--r);bottom:var(--b);display:flex;align-items:center;gap:9px;background:#09223dc9;padding:10px 16px;border-radius:30px;font-size:13px}#record svg{color:var(--sun)}
+#links{position:fixed;top:var(--t);right:var(--r);display:flex;gap:7px}#links button,.icon{display:grid;place-items:center;width:46px;padding:0}#links button{border-radius:50%}
+#loader{background:radial-gradient(ellipse at 65% 60%,#19476b,#06172c 80%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:15}
+#rail{width:min(70vw,340px);height:5px;border-radius:8px;background:#deefff22;overflow:hidden}#rail i,#gauge i{display:block;background:var(--ice);height:100%;transform-origin:left;transition:transform .18s}#status{font-size:13px}
+#hud{pointer-events:none;text-shadow:0 2px 5px #02162788}#hud button{pointer-events:auto}
+#buttons{position:absolute;top:var(--t);left:var(--l);display:flex;gap:6px}
+#readout{position:absolute;left:var(--l);bottom:var(--b);background:linear-gradient(120deg,#04172cf5,#0c304bcc);border-left:4px solid var(--ice);border-radius:3px 16px 16px 3px;padding:13px 20px;min-width:195px}
+#km{font-size:50px;display:inline-block;letter-spacing:-.055em;line-height:1;transform:skew(-7deg);font-weight:900;font-variant-numeric:tabular-nums}#readout small{color:var(--ice);margin-left:6px}#gauge{height:4px;background:#fff2;margin:9px 0}#gauge i{background:var(--sun)}
+#distance{font-size:13px;display:block;white-space:nowrap}
+#radar{position:absolute;right:var(--r);top:var(--t);text-align:center}
+#mini{width:160px;height:160px;display:block;border-radius:50%;box-shadow:0 0 0 2px #b3ecffad,0 4px 20px #00152c55}
+#map{border:0;background:transparent;padding:0;border-radius:50%}
+#label{font-size:13px;position:absolute;left:50%;top:var(--t);transform:translateX(-50%);background:var(--dark);border-radius:28px;padding:10px 17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+#jump{position:absolute;top:21%;left:50%;transform:translateX(-50%) skew(-7deg);text-align:center;font-size:clamp(32px,4.8vw,72px);font-weight:900;letter-spacing:-.04em;color:#fff;text-shadow:0 3px 14px #052340cc;white-space:nowrap}
+#jump small{display:block;font-size:13px;letter-spacing:.12em;background:#082746db;border-radius:4px;padding:4px 12px;margin:auto;width:fit-content;color:#b0ecff}
+#credit{position:fixed;bottom:2px;left:50%;transform:translateX(-50%);font-size:10px;text-shadow:0 1px 3px #000;color:#fff;text-decoration:none;white-space:nowrap}
+#atlas{background:#102536;z-index:8}#bm{width:100%;height:100%}#zoom{position:absolute;top:var(--t);left:var(--l);display:flex;gap:8px;align-items:center}#zoom button{font-size:22px}#zoom span{color:var(--sun)}
+#pad{display:none}body.touch #pad{display:flex;position:absolute;bottom:var(--b);left:var(--l);right:var(--r);justify-content:space-between;align-items:end}
+#pad div{display:flex;gap:8px;align-items:flex-end}#pad button{height:68px;width:clamp(54px,8vw,84px);padding:0;border-radius:22px;touch-action:none;font-weight:900;font-size:15px;box-shadow:inset 0 0 16px #ffffff19}
+#pad svg{width:28px;height:28px}#pad .gas{background:#ffba47ef;color:#2b2104;height:84px}#pad .boost{background:#9decfff0;color:var(--ink);height:56px}
+#pad button.held,#pad button:active{background:white;color:var(--ink)}
+body.touch #readout{bottom:auto;top:calc(var(--t) + 55px);padding:7px 12px;min-width:132px}
+body.touch #km{font-size:30px}body.touch #distance{font-size:11px}
+body.touch #mini{width:108px;height:108px}
+@media(orientation:portrait){
+#home{background:linear-gradient(0deg,#02152aff 13%,#061c33db 29%,#061c3300 54%),linear-gradient(180deg,#04162bc9,transparent 32%)}
+#page{position:absolute;inset:var(--t) var(--r) var(--b) var(--l);width:auto;height:auto;gap:12px;margin:0;justify-content:flex-end}
+h1{position:absolute;top:48px;font-size:min(12.8vw,8vh);line-height:1}h1 span{display:inline;margin-left:.23em}
+.brand{position:absolute;top:8px}.brand svg{width:24px}#record{bottom:auto;top:calc(var(--t) + 52px + min(12.8vw,8vh));left:var(--l);right:auto;font-size:11px;padding:5px 10px}
+#choices button{font-size:15px;padding:11px 12px}#go{height:52px}#hint{text-align:center;font-size:12px}
+#label{top:calc(var(--t) + 166px);max-width:65vw;font-size:11px;padding:6px 11px}
+#jump{top:30%}#pad .boost{position:absolute;bottom:91px;right:0}
+#pad button{width:clamp(50px,17vw,85px)}#pad div{gap:5px}
+}
+@media(max-height:550px) and (orientation:landscape){
+#page{gap:8px;width:min(42vw,350px);margin-left:max(var(--l),4vw)}h1{font-size:min(6.4vw,12vh)}h1 span{display:inline;margin-left:.16em}
+#home{background:linear-gradient(90deg,#04172dfc,#04172dd9 27%,transparent 66%)}
+#choices button{padding:10px;font-size:13px}#choices small{font-size:10px}#go{height:44px;font-size:15px}#hint{font-size:11px}#record{bottom:var(--b);padding:5px 10px}
+#label{display:none}#jump{top:10%}#buttons button,#links button{width:39px;min-height:39px}body.touch #readout{top:calc(var(--t) + 46px)}body.touch #mini{width:90px;height:90px}
+}
+@media(max-height:650px) and (orientation:portrait){#page{gap:7px}#hint,#record{display:none}#choices button{padding:9px}}
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="flake" viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></symbol></svg>
+<canvas id="gl"></canvas>
+<div class="full" id="loader"><div class="brand"><svg viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>NÓKIS RUSH</div><div id="rail"><i style="transform:scaleX(.02)"></i></div><div id="status" role="status">Qala júklenbekte</div><button id="retry" hidden>Qayta júklew</button></div>
+<section class="full" id="home" hidden><div id="page">
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M12 1v22m-3-20 3 3 3-3m-6 18 3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m12 14-1-4 4-1M2.5 17.5l19-11M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>NÓKIS RUSH</div>
+<h1>Muzlı<span>Nókis</span></h1>
+<div id="choices"><button id="santa" aria-pressed="true">Ayaz ata shanası<small>Kúshli hám tez</small></button><button id="plain" aria-pressed="false">Ápiwayı shana<small>Jeńil hám shaqqan</small></button></div>
+<button id="go"><span>Baslaw</span><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+<div id="hint">W A S D · Basqarıw &nbsp; / &nbsp; Shift · Tezletiw &nbsp; / &nbsp; R · Qaytıw</div>
+</div>
+<div id="record"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 6 7m8-7h4q0 7-6 7m-3 2v6m-5 1h10"/></svg><span></span></div>
+<div id="links"><button id="sun" title="Kún waqtı" aria-label="Kún waqtı"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<button id="sound" title="Dawıs" aria-label="Dawıs"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></div>
+</section>
+<section id="hud" class="full" hidden>
+<div id="buttons">
+<button class="icon" id="pause" aria-label="Menyu" title="Menyu · Esc"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+<button class="icon" id="reset" aria-label="Tramplinge qaytıw" title="Tramplinge qaytıw · R"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+<button class="icon" id="camera" aria-label="Kamera" title="Kamera · C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
+<div id="label"></div><div id="jump" hidden><span></span><small></small></div>
+<div id="readout"><b id="km">0</b><small>km/saat</small><div id="gauge"><i></i></div><span id="distance"></span></div>
+<div id="radar"><button id="map" title="Karta · M" aria-label="Karta"><canvas id="mini"></canvas></button></div>
+<div id="pad"><div><button data-code="ArrowLeft" aria-label="Shepke"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" stroke-width="3"/></svg></button><button data-code="ArrowRight" aria-label="Ońǵa"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="3"/></svg></button></div><div><button class="boost" data-code="ShiftLeft">Turbo</button><button data-code="ArrowDown">Toqta</button><button class="gas" data-code="ArrowUp">Gaz</button></div></div>
+</section>
+<div id="atlas" class="full" hidden><canvas id="bm"></canvas><div id="zoom"><button id="close" aria-label="Jabıw">×</button><button id="plus">+</button><button id="minus">−</button><button id="first" style="font-size:14px">Start</button><button id="channel" style="font-size:14px">Dóstlıq</button></div>
+<div style="position:absolute;pointer-events:none;left:50%;bottom:var(--b);transform:translateX(-50%);background:var(--dark);border-radius:24px;white-space:nowrap;padding:10px 18px"><span style="color:var(--sun)">●</span> Tramplindi tańlań</div></div>
+<div id="credit"><a href="https://www.openstreetmap.org/copyright" style="color:inherit" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="licenses.txt" style="color:inherit" target="_blank" rel="noopener">Licenses</a></div>
+<script type="module" src="/mobile/chana-cf41a8d46a.js"></script>
+</body></html>
